@@ -2,7 +2,7 @@ Here we will discuss how to export classes/functions from shared library (Karma 
 
 Widows
 ------
-Currently we are supporting Windows (Linux to be supported soon!). So on Windows platform, [dlls](https://en.wikipedia.org/wiki/Dynamic-link_library) are used for dynamically linking shared libraries. The idea is to use ``` __declspec(dllexport) ``` keyword which informs the compiler to set the following class/function for export. This essentially creates ``` .lib ``` file containing the information related to exported elements.
+Currently we are supporting Windows (Linux to be supported soon!). So on Windows platform, [DLLs](https://en.wikipedia.org/wiki/Dynamic-link_library) are used for dynamically linking shared libraries. The idea is to use ``` __declspec(dllexport) ``` keyword which informs the compiler to set the following class/function for export. This essentially creates ``` .lib ``` file containing the information related to exported elements.
 
 Generally macros like ``` LIBRARYNAME_API ``` are used to export the elements. In Karma we define ``` KARMA_API ``` as follows ([Karma code](https://github.com/ravimohan1991/KarmaEngine/commit/faf91175ebed5c66e17307ac71c80f6fa78461b8#diff-d202db09e4074e46c7a9a8cb8e4ee7152152a5ac59ac9625414fcbaaf1962770))
 ```C++
