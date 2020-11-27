@@ -28,3 +28,5 @@ public:
 	void Run();
 };
 ```
+
+Now the class ``` Application ``` can be imported by another program (outside of DLL), by including relevant header, as shown [here](https://github.com/ravimohan1991/KarmaEngine/commit/faf91175ebed5c66e17307ac71c80f6fa78461b8#diff-9e4bceca286d5b977975f08ebd809c511e512d5e98b8edc9f9faca7fe76f9b13).
