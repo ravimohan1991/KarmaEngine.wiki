@@ -52,3 +52,5 @@ For Linux we have shared object (.so) which are analogous to DLLs. We modify the
 #endif
 ```
 Make sure to define macros ```KR_LINUX_PLATFORM``` and ```KR_BUILD_SO``` for the projects appropriately. Premake can be used for this purposed (see [here](https://github.com/ravimohan1991/KarmaEngine/commit/cfadad34b94c4c6154fee51ff16f514d3c2b511e#diff-305eff9084f83e9096ab2d18b9815c7b52c4d3603363d3d6a27e1c85f466ec45)).
+
+Also we have added ``` linkoptions { '-Wl,-rpath=\\$$ORIGIN' }``` [here](https://github.com/ravimohan1991/KarmaEngine/commit/cfadad34b94c4c6154fee51ff16f514d3c2b511e#diff-305eff9084f83e9096ab2d18b9815c7b52c4d3603363d3d6a27e1c85f466ec45) so that the Application may look for the ```.so``` file in the same directory.
