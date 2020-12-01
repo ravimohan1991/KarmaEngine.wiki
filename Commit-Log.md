@@ -13,3 +13,5 @@ Travis Vroman's live stream [video](https://youtu.be/3lwC5WgcNDk).
 * [Added Linux compatible entry point](https://github.com/ravimohan1991/KarmaEngine/commit/cfadad34b94c4c6154fee51ff16f514d3c2b511e): Karma is now Linux ready for development and running! For development use [Codelite](https://codelite.org/).
 
 * [Added Event system](https://github.com/ravimohan1991/KarmaEngine/commit/57934f89df902152229700afb474fb7864f0031d): Event system to register key press, mouse movement and scrolling has been added. I followed The Cherno's [event planning](https://youtu.be/5mlziHwq90k) and [tutorial](https://youtu.be/xnopUoZbMEk).
+
+* [Added Karma window for Windows platform](https://github.com/ravimohan1991/KarmaEngine/commit/1b65e70f5c9d45a78909bec895a1bcd32faa9de4): Window system added to Karma.
