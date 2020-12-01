@@ -78,6 +78,6 @@ void WindowsWindow::SetGLFWCallbacks(GLFWwindow* glfwWindow)
         ...
 }
 ```
-What this function is essentially doing is setting a [Lambda](https://youtu.be/mWgmBBz0y8c), that we define so that it calls ```EventCallback``` with the ```Event``` that we have got (for this case, it is resizing event). Note that ```EventCallback`` is already bound to ```Application::OnEvent``` when initializing the window. 
+What this function is essentially doing is setting a [Lambda](https://youtu.be/mWgmBBz0y8c), that we define so that it calls ```EventCallback``` with the ```Event``` that we have got (for this case, it is resizing event). Note that ```EventCallback``` is already bound to ```Application::OnEvent``` when initializing the window. 
 
 Thus whenever the window resized, ```Application::OnEvent``` is called without ```WindowsWindow``` knowing the existence of ```Application```. 
