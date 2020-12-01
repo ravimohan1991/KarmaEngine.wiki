@@ -1,0 +1,1 @@
+Linux and Mac platforms have more complex linking procedures. Look [here](https://github.com/premake/premake-core/issues/160#issuecomment-122271890) for the link options to be specified for linking on these platforms. The comprehensive example is of course KarmaEngine's [premake5.lua](https://github.com/ravimohan1991/KarmaEngine/blob/main/premake5.lua).
