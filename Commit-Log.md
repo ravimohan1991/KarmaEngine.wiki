@@ -17,3 +17,7 @@ Travis Vroman's live stream [video](https://youtu.be/3lwC5WgcNDk).
 * [Added Karma window for Windows platform](https://github.com/ravimohan1991/KarmaEngine/commit/1b65e70f5c9d45a78909bec895a1bcd32faa9de4): GLFW window system added to Karma as done in The Cherno's [tutorial](https://youtu.be/88dmtleVywk). Works on both Linux and Windows (as GLFW itself is cross platform). May need to add cross platform layer in Karma.
 
 * [Added window events](https://github.com/ravimohan1991/KarmaEngine/commit/9394e91dd205fec1856a4ffe160c8bc27da06ed7): Link between event system and window system is established. Based on The Cherno's [tutorial](https://youtu.be/r74WxFMIEdU). 
+
+* [Added Layers to Karma](https://github.com/ravimohan1991/KarmaEngine/commit/9d669136e6a43ddcff8de446bdecfef04faec75a): Using The Cherno's [tutorial](https://youtu.be/_Kj6BSfM6P4) Layers are implemented in Karma for scene rendering, UI and other related engine logic.
+
+*[Added assertions for debug and release config](https://github.com/ravimohan1991/KarmaEngine/commit/d58b8ad0f727274b924edea7a03eccc0f053e116): See [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Assertions).
