@@ -1,4 +1,4 @@
-Assertions are used for error detection in the code. They basically check if the programmer's assumption are maintained in the (ever evolving) code. If not, then they
+Assertions are used for error detection in the code. They basically check if the programmer's assumptions are maintained in the (ever evolving) code. If not, then they
 * stop the execution of program
 * invoke the debugger (if possible)
 * print out relevant message in the console
