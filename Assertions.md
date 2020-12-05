@@ -38,4 +38,4 @@ As evident from [premake5.lua](https://github.com/ravimohan1991/KarmaEngine/comm
 ```_MSC_VER``` is defined for Visual Studio compiler, so on Windows platform we use the ```__debugbreak()``` which causes a breakpoint in the code, where the user will be prompted to run the debugger. For Linux, we use ```raise(SIGTRAP)```. Furthermore, we log the message using Karma's ```Log``` (wrapper around spdlog) class (see [here](https://github.com/ravimohan1991/KarmaEngine/blob/989e8ffef70dde2b1b5227994b3446bdd3e8ca34/Karma/src/Karma/Log.h)).
 
 
-For reference we have Travis Vroman's [video](https://youtu.be/3lwC5WgcNDk?t=1794) and The Cherno's [video](https://youtu.be/88dmtleVywk?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT&t=1214).
+For reference I recommend Travis Vroman's [video](https://youtu.be/3lwC5WgcNDk?t=1794) and The Cherno's [video](https://youtu.be/88dmtleVywk?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT&t=1214).
