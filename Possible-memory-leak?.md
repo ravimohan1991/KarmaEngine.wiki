@@ -1,4 +1,4 @@
-In [LayerStack.cpp](https://github.com/ravimohan1991/KarmaEngine/blob/9d669136e6a43ddcff8de446bdecfef04faec75a/Karma/src/Karma/LayerStack.cpp), the implementation of ```LayerStack::PopLayer``` (defined [here](https://github.com/ravimohan1991/KarmaEngine/blob/9d669136e6a43ddcff8de446bdecfef04faec75a/Karma/src/Karma/LayerStack.cpp#L43-L51)) seems to generate memory leak. 
+In [LayerStack.cpp](https://github.com/ravimohan1991/KarmaEngine/blob/9d669136e6a43ddcff8de446bdecfef04faec75a/Karma/src/Karma/LayerStack.cpp), the implementation of ```LayerStack::PopLayer``` (see[here](https://github.com/ravimohan1991/KarmaEngine/blob/9d669136e6a43ddcff8de446bdecfef04faec75a/Karma/src/Karma/LayerStack.cpp#L43-L51)) seems to generate memory leak. 
 ```C++
 void LayerStack::PopLayer(Layer* layer)
 {
