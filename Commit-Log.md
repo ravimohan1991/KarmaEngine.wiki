@@ -20,4 +20,6 @@ Travis Vroman's live stream [video](https://youtu.be/3lwC5WgcNDk).
 
 * [Added Layers to Karma](https://github.com/ravimohan1991/KarmaEngine/commit/9d669136e6a43ddcff8de446bdecfef04faec75a): Using The Cherno's [tutorial](https://youtu.be/_Kj6BSfM6P4) Layers are implemented in Karma for scene rendering, UI and other related engine logic.
 
-*[Added assertions for debug and release config](https://github.com/ravimohan1991/KarmaEngine/commit/d58b8ad0f727274b924edea7a03eccc0f053e116): See [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Assertions).
+* [Added assertions for debug and release config](https://github.com/ravimohan1991/KarmaEngine/commit/d58b8ad0f727274b924edea7a03eccc0f053e116): See [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Assertions).
+
+* [Added ImGui layer](https://github.com/ravimohan1991/KarmaEngine/commit/4c3fa1065e9470198f8120b6af01d918193aff2b): Introduced a hacky way to render ImGui's demowindow in the Karma's window. Based on The Cherno's [video](https://youtu.be/st4lgNI6_F4).
