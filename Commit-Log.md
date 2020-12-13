@@ -23,3 +23,5 @@ Travis Vroman's live stream [video](https://youtu.be/3lwC5WgcNDk).
 * [Added assertions for debug and release config](https://github.com/ravimohan1991/KarmaEngine/commit/d58b8ad0f727274b924edea7a03eccc0f053e116): See [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Assertions).
 
 * [Added ImGui layer](https://github.com/ravimohan1991/KarmaEngine/commit/4c3fa1065e9470198f8120b6af01d918193aff2b): Introduced a hacky way to render ImGui's demowindow in the Karma's window. Based on The Cherno's [video](https://youtu.be/st4lgNI6_F4).
+
+* [Windows postbuild fixed for Karma.dll ](https://github.com/ravimohan1991/KarmaEngine/commit/135059f23980f9e37f9204df6c301e9991d0e1e0): I don't quite understand how it fixes the error. See The Cherno's [video](https://youtu.be/h0OgLT6KJi8?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT&t=938).
