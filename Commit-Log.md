@@ -24,4 +24,8 @@ Travis Vroman's live stream [video](https://youtu.be/3lwC5WgcNDk).
 
 * [Added ImGui layer](https://github.com/ravimohan1991/KarmaEngine/commit/4c3fa1065e9470198f8120b6af01d918193aff2b): Introduced a hacky way to render ImGui's demowindow in the Karma's window. Based on The Cherno's [video](https://youtu.be/st4lgNI6_F4).
 
+* [Events for ImGui layer (on Windows)](https://github.com/ravimohan1991/KarmaEngine/commit/8cfaedf75c6c5b6bb107b1e886bcae4f4e68e3a4): ImGui layer now responds to the input and behaves accordingly (scrolling, displaying sub menus and registering key inputs for writing texts). Based on The Cherno's [video](https://youtu.be/yBP1gSbQPPM).
+
+* [Added inputpolling for Windows](https://github.com/ravimohan1991/KarmaEngine/commit/0ae65b4b379ad74e5e4dfb932ee1de8660453b57): Now we can query Karma to check if a particular key is pressed or not. Based on The Cherno's [video](https://youtu.be/yuhNj8yGDJQ).
+
 * [Windows postbuild fixed for Karma.dll ](https://github.com/ravimohan1991/KarmaEngine/commit/135059f23980f9e37f9204df6c301e9991d0e1e0): I don't quite understand how it fixes the error. See The Cherno's [video](https://youtu.be/h0OgLT6KJi8?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT&t=938).
