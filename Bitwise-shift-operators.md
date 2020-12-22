@@ -31,5 +31,16 @@ and if we want to set two or more flags like ```EventCategoryInput``` and ```Eve
 EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput) /* 0b0000000000001010 */
 ```
 where ```EVENT_CLASS_CATEGORY``` is defined [here](https://github.com/ravimohan1991/KarmaEngine/blob/57934f89df902152229700afb474fb7864f0031d/Karma/src/Karma/Events/Event.h#L33).
+```C++
+#define EVENT_CLASS_CATEGORY(category) virtual int GetCategoryFlags() const override { return category; }
+```
+
+This allows us to check against multiple flags like done [here](https://github.com/ravimohan1991/KarmaEngine/blob/57934f89df902152229700afb474fb7864f0031d/Karma/src/Karma/Events/Event.h#L44-L47)
+```C++
+inline bool IsInCategory(EventCategory category)
+{
+	return GetCategoryFlags() & category;
+}
+```
 
 For more information go [here](https://stackoverflow.com/questions/3999922/why-use-the-bitwise-shift-operator-for-values-in-a-c-enum-definition).
