@@ -43,4 +43,4 @@ inline bool IsInCategory(EventCategory category)
 }
 ```
 
-For more information go [here](https://stackoverflow.com/questions/3999922/why-use-the-bitwise-shift-operator-for-values-in-a-c-enum-definition).
+For more information on bitshift operators go [here](https://stackoverflow.com/questions/3999922/why-use-the-bitwise-shift-operator-for-values-in-a-c-enum-definition).
