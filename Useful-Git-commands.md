@@ -1,0 +1,30 @@
+## Updating submodules
+
+Since this repository has submodules, which are expected to update, I am writing a way to update the repository to latest commit of the submodule. I will take the KarmaEngine example with submodule GLFW.
+
+```
+cd KarmaEngine
+cd Karma/vendor/GLFW/
+git checkout master
+git pull origin master
+cd ../../../ (to the root directory)
+git add .
+git commit -m "Updated GLFW submodule"
+```
+---------------------------------------------------------------
+
+## Cleaning local Git repository with submodules
+```
+git clean -xfd
+git submodule foreach --recursive git clean -xfd
+git reset --hard
+git submodule foreach --recursive git reset --hard
+git submodule update --init --recursive  
+```
+
+---------------------------------------------------------------
+
+## Reset Git to a particular commit
+```
+git reset --recurse-submodules --hard 9e3046842db787eb847e636baf5058f5a6068fe9
+```
