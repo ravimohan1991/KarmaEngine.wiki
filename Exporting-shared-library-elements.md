@@ -33,7 +33,7 @@ Now the class ``` Application ``` can be imported by another program (outside of
 
 Linux
 -----
-For Linux we have shared object (.so) which are analogous to DLLs. We modify the code to make ``` KARMA_API ``` accessible in Linux as follows
+For Linux we have shared object (.so) files which are analogous to DLLs. We modify the code to make ``` KARMA_API ``` accessible in Linux as follows
 ```C++
 #ifdef KR_WINDOWS_PLATFORM
 	#ifdef KR_BUILD_DLL
