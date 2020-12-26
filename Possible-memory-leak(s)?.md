@@ -53,3 +53,10 @@ Application::~Application()
 	s_Instance = nullptr;
 }
 ```
+
+-------------------------------------------------------
+In class ```RenderCommand``` [this](https://github.com/ravimohan1991/KarmaEngine/blob/e78b106a4d401c528a89281bb3d1133257cfca81/Karma/src/Karma/Renderer/RenderCommand.cpp#L6) line
+```C++
+RendererAPI* RenderCommand::s_RendererAPI = new OpenGLRendererAPI();
+```
+generates a minor memory leak.
