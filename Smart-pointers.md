@@ -4,6 +4,8 @@ Pointers with default C++ memory management are called Smart Pointers. They come
 3. Weak pointers: Non-owning reference (reference count is not incremented). Memory can be freed even if the object is referenced by the weak pointer
 
 In Karma we use smart pointers for the memory management. Few instances are noted below.
+
+
 -----------------------------------------------------------------------------
 ## Unique pointer
 [Here](https://github.com/ravimohan1991/KarmaEngine/blob/e78b106a4d401c528a89281bb3d1133257cfca81/Karma/src/Karma/Application.h#L35) we define a unique pointer
@@ -15,6 +17,8 @@ and set it to a single window [here](https://github.com/ravimohan1991/KarmaEngin
 m_Window = std::unique_ptr<Window>(Window::Create());
 ```
 Since we are sure that the ownership of the ```Window``` is retained by the ```Application``` for the entire lifetime of the program, our use of the unique pointer is justified.
+
+
 -----------------------------------------------------------------------------
 ## Shared pointer
 In [this](https://github.com/ravimohan1991/KarmaEngine/blob/e78b106a4d401c528a89281bb3d1133257cfca81/Karma/src/Karma/Application.cpp#L29-L30) code we have
@@ -52,4 +56,6 @@ void OpenGLVertexArray::AddVertexBuffer(const std::shared_ptr<VertexBuffer>& ver
 }
 ```
 Since the ownership transfer is involved, our use of shared pointer is justified.
+
+
 ----------------------------------------------------------------
