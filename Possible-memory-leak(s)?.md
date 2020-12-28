@@ -60,3 +60,10 @@ In class ```RenderCommand``` [this](https://github.com/ravimohan1991/KarmaEngine
 RendererAPI* RenderCommand::s_RendererAPI = new OpenGLRendererAPI();
 ```
 generates a minor memory leak.
+
+------------------------------------------------------------
+In class ```WindowsWindow```, ```LinuxWindow``` and ```MacWindow``` the memory is allocated on heap [here](https://github.com/ravimohan1991/KarmaEngine/blob/eea1e64c222c38b56c9e183831712777a4420bbd/Karma/src/Platform/Windows/WindowsWindow.cpp#L53)
+```C++
+m_Context = new OpenGLContext(m_Window);
+```
+but never freed.
