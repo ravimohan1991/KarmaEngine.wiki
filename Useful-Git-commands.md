@@ -36,3 +36,11 @@ git reset --recurse-submodules --hard 9e3046842db787eb847e636baf5058f5a6068fe9
 git checkout -b <branchname>
 git push origin <branchname>
 ```
+
+------------------------------------------------------------------
+
+## Deleting local branch
+```
+git checkout main
+git branch -d(D) <branchname>
+```
