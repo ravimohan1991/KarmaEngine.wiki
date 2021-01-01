@@ -24,7 +24,15 @@ git submodule update --init --recursive
 
 ---------------------------------------------------------------
 
-## Reset Git to a particular commit
+## Reset Git submodules to a particular commit
 ```
 git reset --recurse-submodules --hard 9e3046842db787eb847e636baf5058f5a6068fe9
+```
+
+-----------------------------------------------------------------
+
+## Creating new branch locally and pushing to the remote
+```
+git checkout -b <branchname>
+git push origin <branchname>
 ```
