@@ -44,3 +44,9 @@ git push origin <branchname>
 git checkout main
 git branch -d(D) <branchname>
 ```
+------------------------------------------------------------------
+
+## Cloning a branch with submodules
+```
+git clone -b vulkan-obj-loading --recurse-submodules git@github.com:ravimohan1991/KarmaEngine.git
+```
