@@ -8,7 +8,7 @@ When resolving library dependencies, the dynamic linker first inspects each depe
 
 More information can be found [here](https://linux.die.net/man/8/ld-linux).
 
-I shall focus on the Linux environment variable ```LD_LIBRARY_PATH```. It is a a colon-separated set of directories where (shared in our case) libraries should be searched for first, before the standard set of directories; this is useful when debugging a new library or using a nonstandard library for special purposes. More generally ```LD_LIBRARY_PATH``` looks for the [ELF](https://github.com/ravimohan1991/KarmaEngine/wiki/Executable-and-Linkable-Format) libraries.
+I shall focus on the Linux environment variable ```LD_LIBRARY_PATH```. It is a a semicolon-separated set of directories where (shared in our case) libraries should be searched for first, before the standard set of directories; this is useful when debugging a new library or using a nonstandard library for special purposes. More generally ```LD_LIBRARY_PATH``` looks for the [ELF](https://github.com/ravimohan1991/KarmaEngine/wiki/Executable-and-Linkable-Format) libraries.
 
 ## Case Study
 Suppose we built an Linux executable with GCC version 11.2.0 and then we try to run it. Depending on the system setting (what are those?) we may get the following message
