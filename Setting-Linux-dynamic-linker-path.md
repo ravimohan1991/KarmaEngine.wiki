@@ -15,7 +15,7 @@ Suppose we built an Linux executable with GCC version 11.2.0 and then we try to 
 ```bash
 ./Application: /usr/lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by ./Application)
 ```
-This means that the dynamic linker is unable to locate the relevant libraries and we need to modify the string of searchable paths separated by semi-colon (the variable ```LD_LIBRARY_PATH```) having ```libstdc++.so.6``` with that version, in the string, like so
+This means that the dynamic linker is unable to locate the relevant libraries and we need to modify the string of searchable paths separated by colon (the variable ```LD_LIBRARY_PATH```) having ```libstdc++.so.6``` with that version, in the string, like so
 
 ```bash
 export LD_LIBRARY_PATH=/usr/local/lib64:$LD_LIBRARY_PATH
