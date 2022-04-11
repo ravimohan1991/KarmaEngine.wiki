@@ -60,3 +60,8 @@ then test the remote
 ```
 git remote -v
 ```
+---------------------------------------------------------------------
+## Adding submodule
+```
+git submodule add <remote_url> <destination_folder>
+```
