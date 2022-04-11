@@ -50,3 +50,13 @@ git branch -d(D) <branchname>
 ```
 git clone -b vulkan-obj-loading --recurse-submodules git@github.com:ravimohan1991/KarmaEngine.git
 ```
+-------------------------------------------------------------------
+
+## Re-setting the local repository's remote to new url
+```
+git remote set-url origin https://git-repo/new-repository.git
+```
+then test the remote
+```
+git remote -v
+```
