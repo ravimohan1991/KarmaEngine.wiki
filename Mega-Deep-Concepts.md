@@ -13,7 +13,7 @@ The coordinate chart for textures are generally named UV (and W for three-dimens
 
 ----------------------------------------
 **2. Material**
-is a container holding the entire information for rendering an object (for instance a mesh). It may contain multiple textures and how to render those textures using which API (OpenGL or Vulkan for instance). In other words, all the surface relevant information (for Target space) along with higher rendering abstractions (decisions) and parameters (relevant to Physics, shadow scheme, and post processing), except the information residing in Vertex Buffer objects (or meshes?).
+is a container holding the entire information for rendering an object (for instance a mesh). It may contain multiple textures and how to render those textures using which shaders. In other words, all the surface relevant information (for Target space) along with higher rendering abstractions (decisions) and parameters (relevant to Physics, shadow scheme, and post processing), except the information residing in Vertex Buffer objects (or meshes?).
 
 ![image](https://user-images.githubusercontent.com/2173654/163559502-64f9aab2-6e7f-40f9-baeb-c5db309ca126.png)
 
