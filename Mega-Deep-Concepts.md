@@ -18,5 +18,5 @@ is a container holding the entire information for rendering an object (for insta
 ![image](https://user-images.githubusercontent.com/2173654/163559502-64f9aab2-6e7f-40f9-baeb-c5db309ca126.png)
 
 -----------------------------------------
-**3. Vertex ArrayObject**
+**3. Vertex Array Object**
 is basically mesh + material. The _render packet_ pedigree for rendering engine.
