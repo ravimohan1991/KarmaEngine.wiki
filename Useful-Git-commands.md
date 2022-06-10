@@ -72,6 +72,7 @@ git submodule add <remote_url> <destination_folder>
 git rm <filename>
 ```
 ---------------------------------------------------------------------
+## Manipulate a sub-module
 
 In order to replace and or delete a particular sub-module do the following (mentioned [here](https://gist.github.com/myusuf3/7f645819ded92bda6677))
 ```
@@ -86,6 +87,7 @@ To remove a submodule you need to:
 - Delete the now untracked submodule files rm -rf path_to_submodule
 ```
 ---------------------------------------------------------------------
+## Head fixing
 To fix a detached head within a sub-module, do the following
 ```
 - traverse to the sub-module directory
