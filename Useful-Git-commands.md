@@ -65,3 +65,9 @@ git remote -v
 ```
 git submodule add <remote_url> <destination_folder>
 ```
+
+---------------------------------------------------------------------
+## Removing a file
+```
+git rm <filename>
+```
