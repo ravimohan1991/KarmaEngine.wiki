@@ -54,3 +54,16 @@ For Linux we have shared object (.so) files which are analogous to DLLs. We modi
 Make sure to define macros ```KR_LINUX_PLATFORM``` and ```KR_BUILD_SO``` for the projects appropriately. Premake can be used for this purposed (see [here](https://github.com/ravimohan1991/KarmaEngine/commit/cfadad34b94c4c6154fee51ff16f514d3c2b511e#diff-305eff9084f83e9096ab2d18b9815c7b52c4d3603363d3d6a27e1c85f466ec45)).
 
 Also we have added ``` linkoptions { '-Wl,-rpath=\\$$ORIGIN' }``` [here](https://github.com/ravimohan1991/KarmaEngine/commit/cfadad34b94c4c6154fee51ff16f514d3c2b511e#diff-305eff9084f83e9096ab2d18b9815c7b52c4d3603363d3d6a27e1c85f466ec45) so that the Application may look for the ```.so``` file in the same directory.
+
+--------------------------------------------------------------------------------------------------------------
+
+This entire issue is smoothly handled by CMake in a development platform invariant way by setting the variable like so
+```
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+``` 
+
+However Windows seems defiant enough and it seems that extra 
+```
+set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+```
+is needed to do the work of ```__declspec(dllexport)``` for exporting symbols.
