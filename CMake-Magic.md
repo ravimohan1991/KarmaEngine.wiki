@@ -38,6 +38,6 @@ We then have desirable result as per our vision
 
 The algorithm is chalked in the following pseudo-code
 
-![image](https://user-images.githubusercontent.com/2173654/174701525-c145639b-1677-4226-b8c3-003f9855b5aa.png)
+![image](https://user-images.githubusercontent.com/2173654/174702319-854c2d11-6084-4354-b9c2-c7a3ac0666fc.png)
 
  
