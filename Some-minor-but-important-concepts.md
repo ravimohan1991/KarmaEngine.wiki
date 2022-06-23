@@ -35,3 +35,40 @@ std::vector<BufferElement>::const_iterator end() const
 }		
 ```
 resolves the compile error.
+
+
+## Keyword ```noexcept```
+```C++
+#include <iostream>
+using namespace std;
+void foo() noexcept     // see the noexcept specifier
+{
+    throw 42;
+}
+int main()
+{
+    try
+    {
+        foo();
+    }
+    catch(...)
+    {
+        cerr<<"exception caught\n";
+    }
+    return 0;
+}
+```
+the message is (depending on compiler I think)
+```
+terminate called after throwing an instance of 'int'
+
+This application has requested the Runtime to terminate it in an unusual way.
+Please contact the application's support team for more information.
+```
+
+whereas without ```noexcept``` keyword, the function is able to throw the exception in usual way. _Personally_ I would like to imagine exceptions as un-expected behavior (not un-defined though which is a nuisance package of its own).  So the role is clear. Now, we need to understand why and where do we use that.
+
+* it be a efficiency enhancing and optimizing functionality along with [exception safety](https://en.wikipedia.org/wiki/Exception_safety) maintaining feature.
+* facilitating library interfacing and introducing transparency.
+
+Scott has nice little expedition into the "pedanticism" of the keyword.  Read all about it [here](http://scottmeyers.blogspot.com/2014/03/declare-functions-noexcept-whenever.html).
