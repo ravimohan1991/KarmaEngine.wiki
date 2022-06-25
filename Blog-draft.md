@@ -1,0 +1,59 @@
+Inter-compiler programming mindset is a very conscious attempt which I strive for implementing and achieving practical fluidity with. The reason, being simple enough, is equally difficult to articulate, to uninitiated. If you were a traveler, and with good sense of appreciation, you would want to be able to travel across any Earthly place. If you were a Physicist, you would want to see a symmetry in space, that your experimental results should not depend on the Country where you perform them. Physicists call it homogeneity which results in a law called "Conservation of Momentum". If you still are not convinced, I politely request you to spend the energy of your un-ciritcal mind elsewhere.
+
+That said, one of the advantages of writing such code is ability to cater multiple platforms (Linux, Mac, Windows, Playstation, XBox, and mobiles). Yeah there already are tools and applications doing the same thing, which is part of the charm, especially because of the concept of "cross-over". If you were a comics fan, you can appreciate Batman-Superman cross-over comics and before you know it, Justice League is formed. The idea is simple, but implementation is equally difficult, to create solid enough context where each protagonist/antagonist has un-compromising role to play. Not for weak hearted, to digest of course. In the world of programming, this provides a playground for serious debates, discussions, magic, and fun whilst enhancing the scrutiny and adherence to the principles. Even with couple of years of experience with multiplatform software development, I believe we have reached the stage where we should be concerned about maintenance rather than finding new uncertain and rather more dangerous terrains and the purpose of this blog-post is to elicit just that.
+
+Chiefly there are three major compilers GCC (my personal favorite), Clang, and MSVC (yeah that one) that I shall be focusing upon for my C++ desires. Karma is an attempt to reconcile the untended differences which crept into them during the course of software evolution. Humans write compilers and softwares. And if you can digest that, there should be no doubt on why inter-compiler difference should be addressed with usual rigor and vigor.
+
+We start with the analysis of commit [85f6630](https://github.com/ravimohan1991/KarmaEngine/commit/85f6630ef0a750ebaff32cca1a3d13ecc4c85c12). On MacOS Monterey, the code compiles with no warnings. The compiler is Clang/LLVM. But the same code is coming up with warnings when compiled by GCC, like so
+
+```C#
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/ImGui/imgui_widgets.cpp: In function ‘bool ImGui::CollapsingHeader(const char*, bool*, ImGuiTreeNodeFlags)’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/ImGui/imgui_widgets.cpp:5907:54: warning: bitwise operation between different enumeration types ‘ImGuiTreeNodeFlags_’ and ‘ImGuiTreeNodeFlagsPrivate_’ is deprecated [-Wdeprecated-enum-enum-conversion]
+ 5907 |         flags |= ImGuiTreeNodeFlags_AllowItemOverlap | ImGuiTreeNodeFlags_ClipLabelForTrailingButton;
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+```C#
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzread.c: In function ‘gz_load’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzread.c:35:15: warning: implicit declaration of function ‘read’; did you mean ‘fread’? [-Wimplicit-function-declaration]
+   35 |         ret = read(state->fd, buf + *have, get);
+      |               ^~~~
+      |               fread
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzread.c: In function ‘gzclose_r’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzread.c:649:11: warning: implicit declaration of function ‘close’; did you mean ‘pclose’? [-Wimplicit-function-declaration]
+  649 |     ret = close(state->fd);
+      |           ^~~~~
+      |           pclose
+```
+and finally
+```C#
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzlib.c: In function ‘gz_open’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzlib.c:14:17: warning: implicit declaration of function ‘lseek’; did you mean ‘fseek’? [-Wimplicit-function-declaration]
+   14 | #  define LSEEK lseek
+      |                 ^~~~~
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzlib.c:252:9: note: in expansion of macro ‘LSEEK’
+  252 |         LSEEK(state->fd, 0, SEEK_END);  /* so gzoffset() is correct */
+      |         ^~~~~
+[174/238 1.6/sec] Building C object Karma/vendor/assimp/code/CMakeFiles/AssImp.dir/__/contrib/zlib/gzwrite.c.o
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzwrite.c: In function ‘gz_comp’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzwrite.c:89:20: warning: implicit declaration of function ‘write’; did you mean ‘fwrite’? [-Wimplicit-function-declaration]
+   89 |             writ = write(state->fd, strm->next_in, put);
+      |                    ^~~~~
+      |                    fwrite
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzwrite.c: In function ‘gzclose_w’:
+/home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/assimp/contrib/zlib/gzwrite.c:664:9: warning: implicit declaration of function ‘close’; did you mean ‘pclose’? [-Wimplicit-function-declaration]
+  664 |     if (close(state->fd) == -1)
+      |         ^~~~~
+      |         pclose
+```
+The first question that strikes me is not why these warnings are not visible to Clang, but what we are going to do when we know they exist from GCC POV. A very nice thing is that the process of compilation goes through either ways (we do get the intended running binaries). So now it becomes a question of semantics.
+
+The first GCC warning is concerned with the bitwise operation over different enumeration types. The code is as follows (find it [here](https://github.com/ravimohan1991/imgui/blob/83c4d0108c730531a916ace1d6b5bf5fc7d2f1ee/imgui_widgets.cpp#L5906-L5907))
+```C++
+if (p_open)
+        flags |= ImGuiTreeNodeFlags_AllowItemOverlap | ImGuiTreeNodeFlags_ClipLabelForTrailingButton;
+```
+meaning it was valid before and now it is deprecated. That conforms with Clang in the sense of starting point (when both allowed the operation) but dynamically the compilers are differing for the **same** language! Now clearly empires have been uprooted and hell been set loose (remember Sodom and Gomorrah) for compilers not conforming naturally or God's wish (if you are into Bible and whatnot). The point is not that they are differing, the main thing is it should be clear how they are differing with their respective POVs.
+
+Now it is time to make a judgement since I can't know the internal dynamics that led GCC to deprecate the inter-enum bitwise operations. But the judgement should have firm basis and not some deluded sense of power abuse. Not only I have to demonstrate how I reached to a particular judgement, but also show enough compassion to stand up responsibly should the time demand because the decision I make may or may not affect the upcoming C++ standards in some direct or indirect way. I may write a note on the interplay of compilers and languages and how that affects programming ethos and ultimately evolution of a community or Society itself in the big picture.
+
