@@ -59,4 +59,32 @@ Now it is time to make a judgement since I can't know the internal dynamics that
 
 If I understand correctly, there is no scope of error if the enums have different values assigned explicitly (which be the case at hand). And if that is the true sense of the enum usage, then I don't see the reason for depreciation (unless experienced opinions have a bunny in their hat). And they do! One of the Google search results indicate the possibility of overlapping enum values and thus the warning is a safety check (if I got it right). Now assuming certain level of rationality of a decent programmer, I'd consider this his typo rather than supplying spoon-feeding treatment by generating, now, redundant warning! So Apple (Clang) takes the biscuit (a sentence I haven't imagined writing).
 
-If GCC has some ulterior motive other than spoon-feeding then I don't understand and would stick with Apple Clang's way by disabling the warning.
+If GCC has some ulterior motive other than spoon-feeding then I don't understand and would stick with Apple Clang's way by disabling the warning. While we are on the topic, let me dig little deeper to drench myself with the pedantic thirst of quantifying language dialects and compiler workings because "I am not understanding what I am seeing" (IANUWIAS). The official GCC documentation (written [here](https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html#index-Wdeprecated-enum-enum-conversion)) says
+```
+Disable the warning about the case when the usual arithmetic conversions are applied on operands where one is of enumeration type and the other is of a different enumeration type. This conversion was deprecated in C++20. For example:
+
+enum E1 { e };
+enum E2 { f };
+int k = f - e;
+
+-Wdeprecated-enum-enum-conversion is enabled by default with -std=c++20. In pre-C++20 dialects, this warning can be enabled by -Wenum-conversion. 
+```
+So it seems GCC is compliant with C++ standards (and Apple Clang is not!). On compiling the same code with C++11 using GCC, the warning does not appear, as noted by GCC who even take a step futher by providing a tool for backwards compatibility with the warning scheme. The price to pay, literally, is mentioned brazenly [here](https://www.iso.org/standard/79358.html). Since I am broke and can't afford the standards, the take away I draw is that GCC is swift with the C++ standards when compared with Apple Clang.
+
+Moving on, we focus on next series of warnings originating from zlib. Their unifying factor is the implicit declaration of the following functions ```read```, ```write```, ```close```, and ```lseek```. Few things to note
+1. These warnings don't appear in Apple Clang.
+2. Implicit declaration is essentially compiler's assumption when complete relevant information is not found.
+3. Zlib is a C library.
+
+Had a light read of [post](https://mcuoneclipse.com/2021/02/02/no-excuse-for-implicit-function-declaration-warning-in-c/) which indicates that these warnings better be taken as errors because compiler has no clue about the function prototype and thus makes some implicit assumptions. Now I do remember Apple Clang spitting out **errors** for zlib and the fix was to include ```unistd``` header ([cc2b36c](https://github.com/ravimohan1991/assimp/commit/cc2b36c28bf67fd048b2c2509e21ab10362843f8) and [65f821a](https://github.com/ravimohan1991/assimp/commit/65f821a2495cf2cb4d78ecc6bfc948efb033f29b)). So basically my ignorance to not completely understand the role of ```unistd``` which basically contain declarations for the above mentioned functions. Hence the exclusion from Linux platform explains the warnings.
+
+But hold on, warnings? These are actual errors in my books. Making implicit assumptions about function prototypes is stupid zone (as demonstrated in the above linked blog-post). Apple Clang again takes the biscuit. The directive is to treat such warnings as blasphemous errors.
+
+Decisions...
+the CMake build configurations now has two new entries for compiler flags (for both C and C++) like so
+```
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-enum-enum-conversion") # inter-enum bitwise operations
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror-implicit-function-declaration") # treat implicit declarations as errors
+```
+
+Thus our contention about inter-compiler framework yielding code stands corrected. Not only we can find our own mistakes but also gather enough courage to make solid assertions about the things we desire. Madonna rules! (https://www.youtube.com/watch?v=XS088Opj9o0)
