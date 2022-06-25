@@ -4,7 +4,7 @@ That said, one of the advantages of writing such code is ability to cater multip
 
 Chiefly there are three major compilers GCC (my personal favorite), Clang, and MSVC (yeah that one) that I shall be focusing upon for my C++ desires. Karma is an attempt to reconcile the untended differences which crept into them during the course of software evolution. Humans write compilers and softwares. And if you can digest that, there should be no doubt on why inter-compiler difference should be addressed with usual rigor and vigor.
 
-We start with the analysis of commit [85f6630](https://github.com/ravimohan1991/KarmaEngine/commit/85f6630ef0a750ebaff32cca1a3d13ecc4c85c12). On MacOS Monterey, the code compiles with no warnings. The compiler is Clang/LLVM. But the same code is coming up with warnings when compiled by GCC, like so
+We start with the analysis of commit [85f6630](https://github.com/ravimohan1991/KarmaEngine/commit/85f6630ef0a750ebaff32cca1a3d13ecc4c85c12). On MacOS Monterey, the code compiles with no warnings. The compiler is Clang/LLVM (AppleClang 13.1.6.13160021). But the same code is coming up with warnings when compiled by GCC 11.2.0 on Ubuntu 22.04, like so
 
 ```C#
 /home/the_cowboy/EngineDev/KarmaEngine/Karma/vendor/ImGui/imgui_widgets.cpp: In function ‘bool ImGui::CollapsingHeader(const char*, bool*, ImGuiTreeNodeFlags)’:
@@ -53,7 +53,10 @@ The first GCC warning is concerned with the bitwise operation over different enu
 if (p_open)
         flags |= ImGuiTreeNodeFlags_AllowItemOverlap | ImGuiTreeNodeFlags_ClipLabelForTrailingButton;
 ```
-meaning it was valid before and now it is deprecated. That conforms with Clang in the sense of starting point (when both allowed the operation) but dynamically the compilers are differing for the **same** language! Now clearly empires have been uprooted and hell been set loose (remember Sodom and Gomorrah) for compilers not conforming naturally or God's wish (if you are into Bible and whatnot). The point is not that they are differing, the main thing is it should be clear how they are differing with their respective POVs.
+meaning it was valid before and now it is deprecated. That conforms with Clang in the sense of starting point (when both allowed the operation) but dynamically the compilers are differing for the **same** language! Now clearly empires have been uprooted and hell been set loose (remember Sodom and Gomorrah) for compilers not conforming naturally or to God's wish (if you are into Bible and whatnot). The point is not that they are differing, the main thing is it should be clear how they are differing with their respective POVs.
 
 Now it is time to make a judgement since I can't know the internal dynamics that led GCC to deprecate the inter-enum bitwise operations. But the judgement should have firm basis and not some deluded sense of power abuse. Not only I have to demonstrate how I reached to a particular judgement, but also show enough compassion to stand up responsibly should the time demand because the decision I make may or may not affect the upcoming C++ standards in some direct or indirect way. I may write a note on the interplay of compilers and languages and how that affects programming ethos and ultimately evolution of a community or Society itself in the big picture.
 
+If I understand correctly, there is no scope of error if the enums have different values assigned explicitly (which be the case at hand). And if that is the true sense of the enum usage, then I don't see the reason for depreciation (unless experienced opinions have a bunny in their hat). And they do! One of the Google search results indicate the possibility of overlapping enum values and thus the warning is a safety check (if I got it right). Now assuming certain level of rationality of a decent programmer, I'd consider this his typo rather than supplying spoon-feeding treatment by generating, now, redundant warning! So Apple (Clang) takes the biscuit (a sentence I haven't imagined writing).
+
+If GCC has some ulterior motive other than spoon-feeding then I don't understand and would stick with Apple Clang's way by disabling the warning.
