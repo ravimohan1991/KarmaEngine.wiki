@@ -114,3 +114,54 @@ Now after addressing GCC and (Apple) Clang, let me focus my attention towards MS
 10>C:\Users\the_cowboy\Misc\KarmaEngine\Karma\vendor\assimp\contrib\zlib\gzwrite.c(112,46): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 10>C:\Users\the_cowboy\Misc\KarmaEngine\Karma\vendor\assimp\contrib\zlib\gzwrite.c(664,9): warning C4996: 'close': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _close. See online help for details.
 ```
+So, the first warning is bit strange and incomprehensible to me. Seems to be originating from
+```C++
+#if MICROSOFT_WINDOWS_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS  /* { */
+```
+and I don't see any ```#endif``` closing clause. May or maynot be related and I can't check because of Microsoft's infinite wisdom. Gonna [suppress](https://docs.microsoft.com/en-us/cpp/build/reference/compiler-option-warning-level?view=msvc-170#remarks) it if I want to stick to my senses. Also read [this](https://docs.microsoft.com/en-us/cpp/error-messages/compiler-warnings/c5105?view=msvc-170). Also I updated Microsoft's SDK and have no inclination to figure out if it was the option or updation which got rid of the warning!
+
+Moving on, next warning is concerned with unary operator (-) applied to unsigned type and result being unsigned still! Since I am out of my practical knowledge, I shall make certain assumptions based on my interaction with MSVC and couple of blog-posts ([this](https://devblogs.microsoft.com/oldnewthing/20210518-00/?p=105225) and [this](https://www.learncpp.com/cpp-tutorial/unsigned-integers-and-why-to-avoid-them/)).
+
+It seems that the rvalue in hexadecimal form is unsigned datatype, for instance
+```C++
+somedatatype varD = -0xFFFFFFFB;
+```
+spits a warning that unary operator applied to unsigned type (irrespective of what the type of varD is). On the other hand
+```C++
+int varB = -5;
+```
+is alright. Let me demonstrate some more gymnastics
+```C++
+uint32_t varC = -1
+```
+has the value ```4294967296 - 1``` because of modulo effect.
+```
+Unsigned integer overflow
+
+What happens if we try to store the number 280 (which requires 9 bits to represent) in a 1-byte (8-bit) unsigned integer? The answer is overflow.
+If an unsigned value is out of range, it is divided by one greater than the largest number of the type, and only the remainder kept.
+
+The number 280 is too big to fit in our 1-byte range of 0 to 255. 1 greater than the largest number of the type is 256. Therefore, we divide 280 by 256, getting 1 remainder 24. The remainder of 24 is what is stored.
+
+Here’s another way to think about the same thing. Any number bigger than the largest number representable by the type simply “wraps around” (sometimes called “modulo wrapping”). 255 is in range of a 1-byte integer, so 255 is fine. 256, however, is outside the range, so it wraps around to the value 0. 257 wraps around to the value 1. 280 wraps around to the value 24.
+```
+If I want to assign the negation of hexadecimal rvalue (making the negative of value it self and not set/unset bits), then the following code should help
+```C++
+int varD = 0 - 0xFFFFFFFB;
+```
+the value thus assigned is 5 (note that 0xFFFFFFFB is [2's complement](https://en.wikipedia.org/wiki/Two%27s_complement) for representing -5 value). So we need be careful about and differentiate what bit-gymnastics we are performing (along with unary operators) and what the value is.
+
+So if you really wanna do finky-slinky bitwise operations with unary operators and also don't want to give up their binary role, then use the trick of leading 0 (mentioned above). Here, in my judgement, MSVC takes the biscuit given I don't know what other compilers are thinking!
+
+But we are not really meaning (-) as binary operator. In the code (linked [here](https://github.com/ravimohan1991/glslang/blob/30d13fa1241a539d3a8e8e959650fc6f9813430c/glslang/MachineIndependent/Constant.cpp#L245-L246))
+```C++
+case EbtInt64:
+                if (rightUnionArray[i] == 0ll)
+                    newConstArray[i].setI64Const(0x7FFFFFFFFFFFFFFFll);
+                else if (rightUnionArray[i].getI64Const() == -1 && leftUnionArray[i].getI64Const() == (long long)-0x8000000000000000ll)
+                    newConstArray[i].setI64Const((long long)-0x8000000000000000ll);
+                else
+                    newConstArray[i].setI64Const(leftUnionArray[i].getI64Const() / rightUnionArray[i].getI64Const());
+                break;
+```
+Based on the [discussion](https://github.com/KhronosGroup/glslang/issues/2209) it seems MSVC is really inconsistent piece of software. I suspect it be fool's errand to really reason with ```them``` (yeah, you compiler writers!!). Here is another critic from "experienced" coders ([link](https://github.com/assimp/assimp/pull/2825))
