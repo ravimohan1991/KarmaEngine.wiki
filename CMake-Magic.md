@@ -8,7 +8,7 @@ The snippet for [collection by wildcard](https://github.com/ravimohan1991/KarmaE
 
 ![image](https://user-images.githubusercontent.com/2173654/174685329-e4873176-97e4-4a36-9492-4f5d9731a62f.png)
 
-which becomes a mixed nuisance for my style of development (Qt has its own separate graceful way of organization though). But given I shall be developing on and for Windows and MacOS, I better make my own arrangements.  This is where CMake's awesome malleability (a form of control) comes for rescue!  Based on a fishing expedition, I found a snippet on web ([this](https://https_blog.audio-tk.com/?url=https%3A%2F%2Fblog.audio-tk.com%2F2015%2F09%2F01%2Fsorting-source-files-and-projects-in-folders-with-cmake-and-visual-studioxcode) work) which I shall bring to Wiki's light
+which becomes a mixed nuisance for my style of development (Qt has its own separate graceful way of organization though). But given I shall be developing on and for Windows and MacOS, I better make my own arrangements.  This is where CMake's awesome malleability (a form of control) comes for rescue!  Based on a fishing expedition, I found a snippet on web ([this](https://blog.audio-tk.com/2015/09/01/sorting-source-files-and-projects-in-folders-with-cmake-and-visual-studioxcode/) work) which I shall bring to Wiki's light
 ```C#
 MACRO(SOURCE_GROUP_BY_FOLDER Target)
     SET(SOURCE_GROUP_DELIMITER "/")
