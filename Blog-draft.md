@@ -86,6 +86,7 @@ the CMake build configurations now has two new entries for compiler flags (for b
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-enum-enum-conversion") # inter-enum bitwise operations
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror-implicit-function-declaration") # treat implicit declarations as errors
 ```
+Finally fix the error by relevant inclusion [8f32272](https://github.com/ravimohan1991/assimp/commit/8f32272d2569ba3d5825d51cb212cea15cc315b0).
 
 Thus our contention about inter-compiler framework yielding code stands corrected. Not only we can find our own mistakes but also gather enough courage to make solid assertions about the things we desire. Madonna rules! (https://www.youtube.com/watch?v=XS088Opj9o0)
 
