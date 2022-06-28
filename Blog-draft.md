@@ -164,4 +164,25 @@ case EbtInt64:
                     newConstArray[i].setI64Const(leftUnionArray[i].getI64Const() / rightUnionArray[i].getI64Const());
                 break;
 ```
-Based on the [discussion](https://github.com/KhronosGroup/glslang/issues/2209) it seems MSVC is really inconsistent piece of software. I suspect it be fool's errand to really reason with ```them``` (yeah, you compiler writers!!). Here is another critic from "experienced" coders ([link](https://github.com/assimp/assimp/pull/2825))
+it seems that they want a platform independent way of estimating the constants. Then bit gymnastics is justified (for GCC and Clang). But, since given the compiler is MSVC we can't really be sure, so let me delve little deeper. Based on the [discussion](https://github.com/KhronosGroup/glslang/issues/2209), at the source, it seems MSVC is really inconsistent piece of software. I suspect it be fool's errand to reason with "them" (yeah, you compiler writers!!). Here is another critic from "experienced" coder ([link](https://github.com/assimp/assimp/pull/2825)) whose writing is legit and sense of sarcasm is highly justified. If MSVC is gonna be so inconsistent that it forgets what it evaluated in few (bushel?) of lines before, there is no use finding sense, except just let them "evolve" with sarcasm!!
+
+So it is clear, if the coder likes being spoon fed, then MSVC is for you, literally. For rest of the coders (which I assume be huge chunk), I believe you really know what is being done! Hence GCC and Clang are apt for rationality! I am leaving the warning ```C4146``` as it is (a symbol of shame).
+
+Moving on, next on the list is warning ```C4244``` which points the loss of data on type conversion. The culprit seems to be the typo in [code](https://github.com/ravimohan1991/assimp/blob/f452db65856a546fd8bec7e4bada63a3f289a162/code/Common/FileSystemFilter.h#L303)
+```C++
+int remaining = std::distance(in.end(), it);
+```
+which should be declared as ```long long``` local variable instead. Other compilers didn't catch this because they are not using MSVC's xutility tool and thus the return type seems to be matching the initially written type (maybe implicit cast, need to check). But we are going to change the type of said variable (since we are in surplus in memory and variable is local). More in the said category is [this](https://github.com/ravimohan1991/assimp/blob/f452db65856a546fd8bec7e4bada63a3f289a162/code/AssetLib/FBX/FBXConverter.cpp#L2154)
+```C++
+const float roughness = 1.0 - (sqrt(ShininessExponent) / 10.0);
+```
+Need to find what other compilers are treating rvalue as, but MSVC is certainly seeing ```double```. So casting that.
+
+
+Next, we have a cluster of ```C4996``` warnings. Seems like a library side work. Created a relevant [thread](https://github.com/assimp/assimp/issues/4592). Gonna subscribe to that for future course of action. Meanwhile, I shall suppress the warnings for MSVC using the defines like so
+```
+if(MSVC)
+	add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE)
+endif()
+```
+Need to do research why such functions are deprecated only for MSVC!
