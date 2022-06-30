@@ -1,0 +1,3 @@
+[Vulkan](https://www.vulkan.org/) is a cross-platform 3D API and graphics driver meant for Real Time rendering. The best feature, for me personally, is the degree of control provided with the _fortune_ of low-level programming tools which clears up the graphics rendering pipeline concept for enthusiasts and delivers major lesson for the uninitiated (who survive at the convenience of easy ```GL``` type function calls, not to say I'm not Glad, pun intended). Our friend [Cherno](https://youtu.be/bUUZ1iD9_e4) is a great propagator of the API who introduced me to Vulkan. But we gonna extend his legacy and put the concept of ```cross-platform``` to test with all the stress-tests known to tech-kind.
+
+
