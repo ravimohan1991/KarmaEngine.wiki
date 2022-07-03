@@ -60,7 +60,7 @@ KarmaEngine
     
 ```
  
-Consider these folder as entities with the ability to hook with high specificity and moral values (minding own business and not interfering with others in any sense). Then it becomes my job to deal with the decisions, for instance, how much ground to cover with how much depth such as to maintain the overall harmony in Karma. At this point in time, the following flow-chart captures the essence of Karma
+The ```entities``` thus formed are equipped with the ability to hook with high specificity and moral values (minding own business and not interfering with others in any sense). Then it becomes my job to deal with the decisions, for instance, how much ground to cover with how much depth such as to maintain the overall harmony in Karma. At this point in time, the following flow-chart captures the essence of Karma
  
 ![Screenshot from 2022-07-02 07-52-59](https://user-images.githubusercontent.com/2173654/176983316-71d906fe-0337-4156-8d78-544d715f9ecf.png)
 
