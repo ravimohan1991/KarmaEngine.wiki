@@ -86,7 +86,13 @@ virtual void OnUpdate(float deltaTime) override
 	Karma::Renderer::EndScene();
 }
 ```
-Now we would want our API's (Vulkan/OpenGL or whatever) to conform to these simple static function calls. That is where the RE magic comes in. No matter what the working philosophy of graphics API is, we need to channel that into a working set of routines such that the above ```OnUpdate``` function, called in the game loop, which can be identified with ```Karma's Rendering Handle``` in the flow chart, makes sense (works).
+Now we would want our APIs (Vulkan/OpenGL or whatever) to conform to these simple static function calls. That is where the RE magic comes in. No matter what the working philosophy of graphics API is, we need to channel that into a working set of routines such that the above ```OnUpdate``` function, called in the game loop, which can be identified with ```Karma's Rendering Handle``` in the flow chart, makes sense (works). Let me define and explain the actors of this play
+
+* [Vertex Array](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/VertexArray.h): Can be imagined synonymous to a well behaved container of ```Mesh``` and ```Material``` (defined [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Mega-Deep-Concepts)). Each API should have its corresponding instantiation of Vertex Array.
+
+* [Render Command](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.h): Is a static class with the rendering structure (curtsey [TheCherno](https://www.youtube.com/user/TheChernoProject)) and with the runtime-polymorphism responsibility to direct the calls to appropriate API (specified [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.cpp#L5)).
+
+* [Renderer](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Renderer.h): A data-oriented static class containing the ```scene``` information (for instance camera) for relevant processing, and, rendering API information for Karma.
 
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
