@@ -68,9 +68,25 @@ Clearly, Vulkan is part of Rendering Engine, which, is an abstraction that can b
 
 ![image](https://user-images.githubusercontent.com/2173654/177258842-364cba19-c239-4d02-a081-4591953254f0.png)
 
-The layer takes care of what platform we are running on and which rendering API we are rocking with. Then the concept of cross matching (within the scope of API-Platform support alliances) is obvious. Let me outline of the Rendering Engine functioning.
+The layer takes care of what platform we are running on and which rendering API we are rocking with. Then the concept of cross matching (within the scope of API-Platform support alliances) is obvious. Let me outline of the Rendering Engine (RE) functioning. In a typical Rendering loop, the following lines of code are a must
 
+```C++
+virtual void OnUpdate(float deltaTime) override
+{
+	Karma::RenderCommand::SetClearColor(/* Some Color */);
+	
+        Karma::RenderCommand::Clear();
+
+	Karma::Renderer::BeginScene();
+	
+	/* Process materials and Bind Vertex Array. */
+	
+	Karma::Renderer::Submit(/* Some Vertex Array */);
+
+	Karma::Renderer::EndScene();
+}
 ```
-```
+Now we would want our API's (Vulkan/OpenGL or whatever) to conform to these simple static function calls. That is where the RE magic comes in. No matter what the working philosophy of graphics API is, we need to channel that into a working set of routines such that the above ```OnUpdate``` function, called in the game loop, which can be identified with ```Karma's Rendering Handle``` in the flow chart, makes sense (works).
+
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
