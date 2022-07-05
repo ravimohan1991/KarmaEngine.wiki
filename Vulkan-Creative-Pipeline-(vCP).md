@@ -64,6 +64,11 @@ The ```entities``` thus formed are equipped with the ability to hook with high s
  
 ![Screenshot from 2022-07-02 07-52-59](https://user-images.githubusercontent.com/2173654/176983316-71d906fe-0337-4156-8d78-544d715f9ecf.png)
 
+Clearly, Vulkan is part of Rendering Engine, which, is an abstraction that can be visualized as a magical (not mystic though) box with the following diagram
 
+![image](https://user-images.githubusercontent.com/2173654/177258842-364cba19-c239-4d02-a081-4591953254f0.png)
 
+The layer takes care of what platform we are running on and which rendering API we are rocking with. Then the concept of cross matching (within the scope of API-Platform support alliances) is obvious. Let me outline of the Rendering Engine functioning.
 
+```
+```
