@@ -105,8 +105,115 @@ Please note I am using the [video](https://youtu.be/_riranMmtvI) as raw material
 The goal for any decent graphics API is to provide <ins>means</ins> (tangible and intangible) to map the coordinates of a triangle (read my [blog-post](https://ravimohan.net/2020/12/19/first-triangle-drawn-by-karma/) for underlining importance of triangles in Real Time rendering) to the pixels on monitor or screen. This is it! What basically creates the market for various APIs IS the need for a hardware friendly algorithm which is considerate enough not only for scaling to billion triangles but also for providing natural fit to the taste of the programmer. Taste may include various levels of legitimate control based on what the programmer may think serves the purpose.
 
 In order to address the scaling issue, Vulkan has come up with highly manageable Graphics Pipeline. The illustration form is shown below
+
 ![image](https://user-images.githubusercontent.com/2173654/177905986-24a2e3c1-38bd-4397-a447-942c8f8118c5.png)
 
-Let me try to prepare an explanation to convince, despite the marathon-style code needed for simple triangle rendering, Vulkan should generate large performance gains in long run (fate won't interplay with irony, heh). But before delving into the pipeline, let me setup the context (pun intended!) for the graphics pipeline to exist and do the rendering magic.
+The kinda orange boxes are programmable and rest are fixed processes.
+
+Let me try to prepare an explanation to convince, despite the marathon-style code needed for simple triangle rendering, Vulkan should generate large performance gains in long run (fate won't interplay with irony, heh). But before delving into the pipeline, let me setup the context (pun intended!) for the graphics pipeline to exist and do the rendering magic. The API context is created when the relevant platform (Mac/Linux/Windows) based Windows is spawned like so (see [here](https://github.com/ravimohan1991/KarmaEngine/blob/c346c54c3eaa89246b3943211de4bfc90297dc31/Karma/src/Platform/Mac/MacWindow.cpp#L85))
+```C++
+switch (currentAPI)
+{
+	case RendererAPI::API::None:
+	KR_CORE_ASSERT(false, "RendererAPI::None is not supported");
+	break;
+	case RendererAPI::API::OpenGL:
+	m_Context = new OpenGLContext(m_Window);
+	break;
+	case RendererAPI::API::Vulkan:
+	m_Context = new VulkanContext(m_Window);
+	break;
+}
+```
+In the primitive level, [```GraphicsContext```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/GraphicsContext.h) means interfacing ```GLFW``` Window and a decent graphics API (like what to do on Window resize or when to swap buffers). For Vulkan, and hence, consequently, for graphics pipeline, we be needing more (not the greedy more though) class matter to achieve the following 
+1. Create surface
+2. Way to interact with the graphics hardware in well behaved manner.
+3. Verbose debugging.
+4. Create Swapchain (the infrastructure responsible for display of frame buffers on hardware, for instance monitor or projector).
+5. Uniform buffer GPU upload routines.
+6. Shader compiler [glslang](https://github.com/KhronosGroup/glslang) initialisation and hooking.
+7. Texture generating environment
+
+**1. Create Surface**
+First thing to do is create an API reference to Vulkan initialisation, like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L852). We recall that Vulkan core program is completely agnostic and there be a way to interact with the platform specific entities, for instance a GLFW Window. Therefore Vulkan implements ```WSI``` (Window System Integration) extensions methodology to contact the platform specific chores via surface. These are the logs for extensions (macOS Monterey, MacBook Pro (13-inch, M1, 2020))
+```
+[05:11:03][info] KARMA: 13 Vulkan extensions supported
+[05:11:03][info] KARMA: +-------------------------------------------------
+[05:11:03][info] KARMA: | Available Vulkan instance extensions:
+[05:11:03][info] KARMA: | 1. VK_KHR_device_group_creation
+[05:11:03][info] KARMA: | 2. VK_KHR_external_fence_capabilities
+[05:11:03][info] KARMA: | 3. VK_KHR_external_memory_capabilities
+[05:11:03][info] KARMA: | 4. VK_KHR_external_semaphore_capabilities
+[05:11:03][info] KARMA: | 5. VK_KHR_get_physical_device_properties2
+[05:11:03][info] KARMA: | 6. VK_KHR_get_surface_capabilities2
+[05:11:03][info] KARMA: | 7. VK_KHR_surface
+[05:11:03][info] KARMA: | 8. VK_EXT_debug_report
+[05:11:03][info] KARMA: | 9. VK_EXT_debug_utils
+[05:11:03][info] KARMA: | 10. VK_EXT_metal_surface
+[05:11:03][info] KARMA: | 11. VK_EXT_swapchain_colorspace
+[05:11:03][info] KARMA: | 12. VK_MVK_macos_surface
+[05:11:03][info] KARMA: | 13. VK_KHR_portability_enumeration
+[05:11:03][info] KARMA: +-------------------------------------------------
+[05:11:03][info] KARMA: +-------------------------------------------------
+[05:11:03][info] KARMA: | GLFW required extensions:
+[05:11:03][info] KARMA: | 1. VK_KHR_surface
+[05:11:03][info] KARMA: | 2. VK_EXT_metal_surface
+[05:11:03][info] KARMA: | 3. VK_EXT_debug_utils
+[05:11:03][info] KARMA: +-------------------------------------------------
+```
+
+
+The [code](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L624) to conjure a surface IS
+```C++
+void VulkanContext::CreateSurface()
+{
+	VkResult result = glfwCreateWindowSurface(instance, m_windowHandle, nullptr, &m_surface);
+
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create window surface");
+}
+```
+We note that the surface influences the physical device selection.
+
+----------------------------------------
+**2. Hardware Interaction**
+Once that is done, we can now perform several checks and queries for the graphics hardware available and pick most relevant one like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L691). 
+On macOS logs are as follows
+```
+[05:11:04][info] KARMA: +-------------------------------------------------
+[05:11:04][info] KARMA: | Available Graphics cards:
+[05:11:04][info] KARMA: | 1. Device Name: Apple M1
+[05:11:04][info] KARMA: +-------------------------------------------------
+```
+Once selection is done, we can safely go ahead and create instance of graphics hardware like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L631)
+```C++
+VkResult result = vkCreateDevice(m_physicalDevice, &createInfo, nullptr, &m_device);
+KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create logical device!");
+```
+The ```m_device``` reference is very important because every Vulkan, and hence Real-Time graphics rendering, process/infrastructure shall query this for relevant instantiation and hardware information.
+
+**3. SwapChain formation**
+I'd like to imagine ```framebuffer``` as a final dev-finished and processed software information before it is sent to the hardware for physical display of whatever we want to render. Vulkan gives the desired generic control by requiring the programmer to specify the nature of presentation of ```images``` (on hardware) from the queue (stacked in the ```framebuffer```) and calls it ```SwapChain```. The code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L538)
+```C++
+void VulkanContext::CreateSwapChain()
+{
+        ...
+	VkResult result = vkCreateSwapchainKHR(m_device, &createInfo, nullptr, &m_swapChain);
+
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create swapchain!");
+
+	vkGetSwapchainImagesKHR(m_device, m_swapChain, &imageCount, nullptr);
+	m_swapChainImages.resize(imageCount);
+	vkGetSwapchainImagesKHR(m_device, m_swapChain, &imageCount, m_swapChainImages.data());
+        ...       
+}
+```
+We can see why the handle ```m_device``` is helpful for erecting the infrastructure. The ... represent various checks and configuration parameters programmer can specify as per taste! This be the place you want to look if you
+1. are concerned with ```VSync``` relevant issues.
+2. want to tinker with ```image``` (for which we declared [```m_swapChainImages```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L589-L591)) properties including resolution and other window specific consultations.
+
+Scratch Pad:
+m_Device is for buffer creation
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
+CreateDescriptorSetLayout()
+CreateDescriptorSets()
