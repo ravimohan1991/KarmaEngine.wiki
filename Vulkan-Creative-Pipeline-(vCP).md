@@ -284,7 +284,7 @@ void VulkanContext::CreateDepthResources()
 }
 ```
 
-Now we actually create the ```FrameBuffers`` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L515) (they are dependent on ```SwapChain```, ```RenderPass```, and ```DepthResources```)
+Now we actually create the ```FrameBuffers``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L515) (they are dependent on ```SwapChain```, ```RenderPass```, and ```DepthResources```)
 ```C++
 void VulkanContext::CreateFrameBuffers()
 {
