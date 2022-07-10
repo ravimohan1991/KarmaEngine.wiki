@@ -90,7 +90,7 @@ Now we would want our APIs (Vulkan/OpenGL or whatever) to conform to these simpl
 
 * [Vertex Array](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/VertexArray.h): Can be imagined synonymous to a well behaved container of ```Mesh``` and ```Material``` (defined [here](https://github.com/ravimohan1991/KarmaEngine/wiki/Mega-Deep-Concepts)). Each API should have its corresponding instantiation of Vertex Array.
 
-* [Render Command](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.h): Is a static class with the rendering structure (curtsey [TheCherno](https://www.youtube.com/user/TheChernoProject)) and with the runtime-polymorphism responsibility to direct the calls to appropriate API (specified [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.cpp#L5)).
+* [Render Command](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.h): Is a static class with the rendering structure (curtsey [TheCherno](https://www.youtube.com/user/TheChernoProject)) and with the runtime-polymorphism responsibility to direct the calls to appropriate API (specified [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.cpp#L5)). It holds the reference to ```RendererAPI``` which could be Vulkan or OpenGL after doing their initialisation specified in [```RendererAPI.cpp```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.cpp#L5).
 
 * [Renderer](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Renderer.h): A data-oriented static class containing the ```scene``` information (for instance camera) for relevant processing, and, rendering API information for Karma.
 
@@ -125,6 +125,7 @@ switch (currentAPI)
 	break;
 }
 ```
+Note that the pointer ```m_Context``` is raw and we explicitly control the lifetime of the relevant object. A choice of personal taste!
 In the primitive level, [```GraphicsContext```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/GraphicsContext.h) means interfacing ```GLFW``` Window and a decent graphics API (like what to do on Window resize or when to swap buffers). For Vulkan, and hence, consequently, for graphics pipeline, we be needing more (not the greedy more though) class matter to achieve the following 
 1. Create surface
 2. Way to interact with the graphics hardware in well behaved manner.
@@ -191,8 +192,9 @@ KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create logical device!");
 ```
 The ```m_device``` reference is very important because every Vulkan, and hence Real-Time graphics rendering, process/infrastructure shall query this for relevant instantiation and hardware information.
 
+----------------------------------------
 **3. SwapChain formation**
-I'd like to imagine ```framebuffer``` as a final dev-finished and processed software information before it is sent to the hardware for physical display of whatever we want to render. Vulkan gives the desired generic control by requiring the programmer to specify the nature of presentation of ```images``` (on hardware) from the queue (stacked in the ```framebuffer```) and calls it ```SwapChain```. The code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L538)
+I'd like to imagine ```FrameBuffer``` as a final dev-finished and processed software information before it is sent to the hardware for physical display of whatever we want to render. Vulkan gives the desired generic control by requiring the programmer to specify the nature of presentation of ```images``` (on hardware) from the queue (stacked in the ```FrameBuffer```) and calls it ```SwapChain```. The code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L538)
 ```C++
 void VulkanContext::CreateSwapChain()
 {
@@ -210,9 +212,109 @@ void VulkanContext::CreateSwapChain()
 We can see why the handle ```m_device``` is helpful for erecting the infrastructure. The ... represent various checks and configuration parameters programmer can specify as per taste! This be the place you want to look if you
 1. are concerned with ```VSync``` relevant issues.
 2. want to tinker with ```image``` (for which we declared [```m_swapChainImages```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L589-L591)) properties including resolution and other window specific consultations.
+3. want to manipulate post-processing and similar other effects
 
-Scratch Pad:
-m_Device is for buffer creation
+Furthermore, we require a good interpreter for looking to the ```image```. Vulkan calls it ```VkImageView``` and we implement that like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L597)
+```C++
+void VulkanContext::CreateImageViews()
+{
+	m_swapChainImageViews.resize(m_swapChainImages.size());
+
+	for (size_t i = 0; i < m_swapChainImages.size(); i++)
+	{
+		VkImageViewCreateInfo createInfo{};
+		...
+
+		VkResult result = vkCreateImageView(m_device, &createInfo, nullptr, &m_swapChainImageViews[i]);
+
+		KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create image views!");
+	}
+}
+```
+We note that the number of ```VkImageView``` objects should match number of SwapChain images.
+
+Next, we create a ```RenderPass``` which sets the collective property of ```images``` that we want on screen (```FrameBuffer``` attachments), for instance number of z-buffers ([depth buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1119-L1127)), [color buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1105-L1113), and how to handle them during rendering operations (how to deal with the attachment data, ```loadOp``` and ```storeOp```, and also setting some flags in their [dependancies](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1139-L1144)). 
+
+Moving on, we now prepare a setup for ```CommandBuffers```. The great Vulkan advantage is to issue all the related commands (functions calls), for instance   , in a single go thus unleashing Vulkan's inner beast to perform all the optimisations and hardware based processing in apt batches and yielding the desired output on screen. Note that in ```VulkanContext``` we don't actually create the command buffers but rather set a context for their generations like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L482-L494)
+```C++
+void VulkanContext::CreateCommandPool()
+{
+	QueueFamilyIndices queueFamilyIndices = FindQueueFamilies(m_physicalDevice);
+
+	VkCommandPoolCreateInfo poolInfo{};
+	poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+	poolInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value();
+	poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+
+	VkResult result = vkCreateCommandPool(m_device, &poolInfo, nullptr, &m_commandPool);
+
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create command pool!");
+}
+```
+This is basically the memory [management](https://vulkan-tutorial.com/Drawing_a_triangle/Drawing/Command_buffers) control for command buffers designation as per programmer's taste.
+
+Now we arrive at an adventurous stage of establishing new "depth" dimension such that the beholder (yeah gotcha class IX English literature!!) experiences the "gravity of depth". Sure enough, z-buffers measure and introduce the concept of relative perspective of objects in the game world, but that is strictly for graphics computation (LODs for instance, I am guessing), but the result is Escher type projection like so
+
+![196601920_3986661138037355_534666816977014794_n](https://user-images.githubusercontent.com/2173654/178130901-ce387ae1-f651-4a10-b20a-15418e2be600.jpg)
+
+Vulkan is aware of the relative separation between two sheets (along z-axis) but has no clue which triangles to cull and how to do that. Enter [```DepthImaging```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L143), for issuing proper instructions on triangles culling.
+```C++
+void VulkanContext::CreateDepthResources()
+{
+	VkFormat depthFormat = FindDepthFormat();
+
+        ...
+
+	VkResult result = vkCreateImage(m_device, &imageInfo, nullptr, &m_DepthImage);
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create depthimage!");
+
+	...
+	vkGetImageMemoryRequirements(m_device, m_DepthImage, &memRequirements);
+
+	...
+	VkResult result1 = vkAllocateMemory(m_device, &allocInfo, nullptr, &m_DepthImageMemory);
+	KR_CORE_ASSERT(result1 == VK_SUCCESS, "Failed to allocate depth image memeory");
+
+	vkBindImageMemory(m_device, m_DepthImage, m_DepthImageMemory, 0);
+
+	...
+
+	result = vkCreateImageView(m_device, &viewInfo, nullptr, &m_DepthImageView);
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create depth imageview");
+}
+```
+
+Now we actually create the ```FrameBuffers`` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L515) (they are dependent on ```SwapChain```, ```RenderPass```, and ```DepthResources```)
+```C++
+void VulkanContext::CreateFrameBuffers()
+{
+	m_swapChainFrameBuffers.resize(m_swapChainImages.size());
+
+	for (size_t i = 0; i < m_swapChainImages.size(); i++)
+	{
+		std::array<VkImageView, 2> attachments = { m_swapChainImageViews[i], m_DepthImageView };
+
+		...
+
+		VkResult result = vkCreateFramebuffer(m_device, &framebufferInfo, nullptr, &m_swapChainFrameBuffers[i]);
+
+		KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create frame buffer");
+	}
+}
+```
+
+The concept of ```VulkanHolder``` is subject to change in future (based on my understanding of pipeline), but right now it is a static container holding reference to the instance of ```VulkanContext```. I think number of ```VulkanContext``` to be equal to number of GLFW Windows because the _unique_ call to [```glfwCreateWindowsSurface```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L626) (which, for instance, makes call to [library's glw surface creation](https://github.com/ravimohan1991/glfw/blob/c511450a36099fafb94cf9f7de6c0210c92c6d63/src/cocoa_window.m#L1803) linked to libvulkan.1.dylib [```vkCreateMetalSurfaceEXT```](https://www.khronos.org/registry/vulkan/specs/1.3-extensions/man/html/vkCreateMetalSurfaceEXT.html)) per Window basis. Now it may so happen that surface might be required for non-window purposes, which I cannot think clearly, but could be remote display perhaps, then numbers shall differ.
+
+Finally, we initialise ```glslang``` for compiling ```HLSL``` shader required for both Vulkan and OpenGL like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L119)
+```C++
+void VulkanContext::Init()
+{
+        // For glslang
+	Initializeglslang();
+}
+```
+Please note we are leaving the topic of [```synchronicity```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L116) for now, but revisit it properly when discussing ```RendererAPI```.
+
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
 CreateDescriptorSetLayout()
