@@ -99,6 +99,7 @@ There is an entire [branch](https://github.com/ravimohan1991/KarmaEngine/tree/vu
 2. [Vulkan Buffer](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanShader.h) (derived from [Buffer](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Buffer.h))
 3. [Vulkan Context](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanShader.h) (derived from [Graphics Context](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/GraphicsContext.h))
 4. [Vulkan RendererAPI](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.h) (derived from [RendererAPI](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.h))
+5. [Vulkan VertexArray](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.h) (derived from [VertexArray](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/VertexArray.h))
 
 Please note I am using the [video](https://youtu.be/_riranMmtvI) as raw material and [vulkan-tutorial](https://vulkan-tutorial.com/) for regular checks in what I understand and write henceforth.
 
@@ -320,6 +321,170 @@ Now we arrive at the minor but still relevant stuff of "pushing/uploading data t
 So let me resume my original train of thoughts on how Vulkan is introduced in Karma. On GLFW Window creation ```VulkanContext``` is initialised, that much is clear. We have basic setup and environment for making Vulkan API calls whose visual results can be directed to the same GLFW Window. To make the actual API calls, we have [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.h)
 which gets instantiated [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.cpp#L20) (during the initialisation of ```RenderCommand```). Naturally, it seems that only one instantiation is enough, which gets confirmed by the fact that there is only one ```s_RendererAPI``` getting filled once, based on selected ```RendererAPI::API```.
 
+The purpose of ```VulkanRndererAPI``` is to provide all the relevant (Vulkan) implementation of routines required for the ```OnUpdate``` loop chalked above. Let me show, rather first link, the implementation [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp).
+
+First we provide implementation for setting screen's ```ClearColor``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L25)
+```C++
+void VulkanRendererAPI::SetClearColor(const glm::vec4& color)
+{
+	m_ClearColor = color;
+}
+```
+which is utilised [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L79) in the method ```VulkanRendererAPI::RecordCommandBuffers()```.
+
+Next in the sequence is ```VulkanRendererAPI::BeginScene()``` (we note that ```VulkanRendererAPI::Clear()``` is left empty because of the ```CommandBuffer``` way of Vulkan's rendering methodology). Then the code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L34)
+
+```C++
+void VulkanRendererAPI::BeginScene()
+{
+	if (m_bAllocateCommandBuffers)
+	{
+		AllocateCommandBuffers();
+		m_bAllocateCommandBuffers = false;
+	}
+}
+```
+
+There are several things at play and I plan to describe each one individually and the concept of emergence which confirms the notion of achieving desired complexity from simple enough set of components. As noted above, Vulkan has this philosophy of submitting or issuing draw calls or render commands in batches (for which we did ```CommandPool``` setup earlier). Hence, in the beginning of scene rendering, we check if we have command buffers allocated already. If not, then we allocate'em like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L43)
+```C++
+void VulkanRendererAPI::AllocateCommandBuffers()
+{
+	m_commandBuffers.resize(VulkanHolder::GetVulkanContext()->GetSwapChainFrameBuffer().size());
+
+	VkCommandBufferAllocateInfo allocInfo{};
+	allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+	allocInfo.commandPool = VulkanHolder::GetVulkanContext()->GetCommandPool();
+	allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+	allocInfo.commandBufferCount = (uint32_t)m_commandBuffers.size();
+
+	VkResult result = vkAllocateCommandBuffers(VulkanHolder::GetVulkanContext()->GetLogicalDevice(), &allocInfo, m_commandBuffers.data());
+
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create command buffers!");
+}
+```  
+I need to understand the meaning of ```VK_COMMAND_BUFFER_LEVEL_PRIMARY```, but from surface (look what I did here!) it seems that the commands can't be used anywhere else or other command buffers.
+
+Next, we need good way to process the [```VulkanVertexArray```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.h) constituents which chiefly include ```Materials``` and ```Meshes```. This is the point where we are ready to understand (in terms of Vulkan) the ```graphics pipeline``` we discussed earlier. 
+
+The ```graphics pipeline``` has four programmable components out of which we will be focusing only on ```VertexShader``` and ```FragmentShader```. The pipeline is created when ```Materials``` and/or ```Meshes``` are instantiated like [so](https://github.com/ravimohan1991/KarmaEngine/blob/9edc2af2755a2b7057afa78c8835d8321b78c1a5/Application/src/KarmaApp.cpp#L36) (the link may need updation in future). The creation code [is](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L46)
+```C++
+void VulkanVertexArray::CreateGraphicsPipeline()
+{
+	VkShaderModule vertShaderModule = CreateShaderModule(m_Shader->GetVertSpirV());
+	VkShaderModule fragShaderModule = CreateShaderModule(m_Shader->GetFragSpirV());
+
+	VkPipelineShaderStageCreateInfo vertShaderStageInfo{};
+	vertShaderStageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+	vertShaderStageInfo.stage = VK_SHADER_STAGE_VERTEX_BIT;
+	vertShaderStageInfo.module = vertShaderModule;
+	vertShaderStageInfo.pName = "main";
+
+	VkPipelineShaderStageCreateInfo fragShaderStageInfo{};
+	fragShaderStageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+	fragShaderStageInfo.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+	fragShaderStageInfo.module = fragShaderModule;
+	fragShaderStageInfo.pName = "main";
+
+	VkPipelineShaderStageCreateInfo shaderStages[] = { vertShaderStageInfo, fragShaderStageInfo };
+
+	VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
+	vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+	vertexInputInfo.vertexBindingDescriptionCount = 1;
+	vertexInputInfo.vertexAttributeDescriptionCount = static_cast<uint32_t>(m_attributeDescriptions.size());
+	vertexInputInfo.pVertexBindingDescriptions = &m_bindingDescription;
+	vertexInputInfo.pVertexAttributeDescriptions = m_attributeDescriptions.data();
+
+	VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
+	inputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+	inputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+	inputAssembly.primitiveRestartEnable = VK_FALSE;
+
+	VkViewport viewport{};
+	viewport.x = 0.0f;
+	viewport.y = 0.0f;
+	viewport.width = (float)VulkanHolder::GetVulkanContext()->GetSwapChainExtent().width;
+	viewport.height = (float)VulkanHolder::GetVulkanContext()->GetSwapChainExtent().height;
+	viewport.minDepth = 0.0f;
+	viewport.maxDepth = 1.0f;
+
+	VkRect2D scissor{};
+	scissor.offset = { 0, 0 };
+	scissor.extent = VulkanHolder::GetVulkanContext()->GetSwapChainExtent();
+
+	VkPipelineViewportStateCreateInfo viewportState{};
+	viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+	viewportState.viewportCount = 1;
+	viewportState.pViewports = &viewport;
+	viewportState.scissorCount = 1;
+	viewportState.pScissors = &scissor;
+
+	VkPipelineRasterizationStateCreateInfo rasterizer{};
+	rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+	rasterizer.depthClampEnable = VK_FALSE;
+	rasterizer.rasterizerDiscardEnable = VK_FALSE;
+	rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+	rasterizer.lineWidth = 1.0f;
+	rasterizer.cullMode = VK_CULL_MODE_NONE;//VK_CULL_MODE_BACK_BIT;
+	rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+	rasterizer.depthBiasEnable = VK_FALSE;
+
+	VkPipelineMultisampleStateCreateInfo multisampling{};
+	multisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+	multisampling.sampleShadingEnable = VK_FALSE;
+	multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+
+	VkPipelineDepthStencilStateCreateInfo depthStencil{};
+	depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+	depthStencil.depthTestEnable = VK_TRUE;
+	depthStencil.depthWriteEnable = VK_TRUE;
+	depthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+	depthStencil.depthBoundsTestEnable = VK_FALSE;
+	depthStencil.stencilTestEnable = VK_FALSE;
+
+	VkPipelineColorBlendAttachmentState colorBlendAttachment{};
+	colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT
+		| VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+	colorBlendAttachment.blendEnable = VK_FALSE;
+
+	VkPipelineColorBlendStateCreateInfo colorBlending{};
+	colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+	colorBlending.logicOpEnable = VK_FALSE;
+	colorBlending.logicOp = VK_LOGIC_OP_COPY;
+	colorBlending.attachmentCount = 1;
+	colorBlending.pAttachments = &colorBlendAttachment;
+	colorBlending.blendConstants[0] = 0.0f;
+	colorBlending.blendConstants[1] = 0.0f;
+	colorBlending.blendConstants[2] = 0.0f;
+	colorBlending.blendConstants[3] = 0.0f;
+
+	VkGraphicsPipelineCreateInfo pipelineInfo{};
+	pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+	pipelineInfo.stageCount = 2;
+	pipelineInfo.pStages = shaderStages;
+	pipelineInfo.pVertexInputState = &vertexInputInfo;
+	pipelineInfo.pInputAssemblyState = &inputAssembly;
+	pipelineInfo.pViewportState = &viewportState;
+	pipelineInfo.pRasterizationState = &rasterizer;
+	pipelineInfo.pMultisampleState = &multisampling;
+	pipelineInfo.pColorBlendState = &colorBlending;
+	pipelineInfo.layout = m_pipelineLayout;
+	pipelineInfo.renderPass = VulkanHolder::GetVulkanContext()->GetRenderPass();
+	pipelineInfo.subpass = 0;
+	pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
+	pipelineInfo.pDepthStencilState = &depthStencil;
+
+	VkResult resultGP = vkCreateGraphicsPipelines(m_device, VK_NULL_HANDLE,
+		1, &pipelineInfo, nullptr, &m_graphicsPipeline);
+
+	KR_CORE_ASSERT(resultGP == VK_SUCCESS, "Failed to create graphics pipeline!");
+
+	vkDestroyShaderModule(m_device, fragShaderModule, nullptr);
+	vkDestroyShaderModule(m_device, vertShaderModule, nullptr);
+}
+```
+
+
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
+
 CreateDescriptorSetLayout()
 CreateDescriptorSets()
