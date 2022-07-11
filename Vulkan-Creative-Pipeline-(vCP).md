@@ -176,7 +176,7 @@ void VulkanContext::CreateSurface()
 ```
 We note that the surface influences the physical device selection.
 
-----------------------------------------
+
 **2. Hardware Interaction**
 Once that is done, we can now perform several checks and queries for the graphics hardware available and pick most relevant one like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L691). 
 On macOS logs are as follows
@@ -193,7 +193,6 @@ KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create logical device!");
 ```
 The ```m_device``` reference is very important because every Vulkan, and hence Real-Time graphics rendering, process/infrastructure shall query this for relevant instantiation and hardware information.
 
-----------------------------------------
 **3. SwapChain formation**
 I'd like to imagine ```FrameBuffer``` as a final dev-finished and processed software information before it is sent to the hardware for physical display of whatever we want to render. Vulkan gives the desired generic control by requiring the programmer to specify the nature of presentation of ```images``` (on hardware) from the queue (stacked in the ```FrameBuffer```) and calls it ```SwapChain```. The code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L538)
 ```C++
@@ -234,7 +233,7 @@ void VulkanContext::CreateImageViews()
 ```
 We note that the number of ```VkImageView``` objects should match number of SwapChain images.
 
-Next, we create a ```RenderPass``` which sets the collective property of ```images``` that we want on screen (```FrameBuffer``` attachments), for instance number of z-buffers ([depth buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1119-L1127)), [color buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1105-L1113), and how to handle them during rendering operations (how to deal with the attachment data, ```loadOp``` and ```storeOp```, and also setting some flags in their [dependancies](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1139-L1144)). 
+Next, we create a [```RenderPass```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1103) which sets the collective property of ```images``` that we want on screen (```FrameBuffer``` attachments), for instance number of z-buffers ([depth buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1119-L1127)), [color buffers](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1105-L1113), and how to handle them during rendering operations (how to deal with the attachment data, ```loadOp``` and ```storeOp```, and also setting some flags in their [dependancies](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L1139-L1144)). 
 
 Moving on, we now prepare a setup for ```CommandBuffers```. The great Vulkan advantage is to issue all the related commands (functions calls), for instance   , in a single go thus unleashing Vulkan's inner beast to perform all the optimisations and hardware based processing in apt batches and yielding the desired output on screen. Note that in ```VulkanContext``` we don't actually create the command buffers but rather set a context for their generations like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L482-L494)
 ```C++
@@ -317,6 +316,8 @@ void VulkanContext::Init()
 Please note we are leaving the topic of [```synchronicity```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L116) for now, but revisit it properly when discussing ```RendererAPI```.
 
 Now we arrive at the minor but still relevant stuff of "pushing/uploading data to GPU" which, for now, chiefly include ```UniformBufferObjects``` and ```Textures```. I shall write descriptions on them later.
+
+----------------------------------------
 
 So let me resume my original train of thoughts on how Vulkan is introduced in Karma. On GLFW Window creation ```VulkanContext``` is initialised, that much is clear. We have basic setup and environment for making Vulkan API calls whose visual results can be directed to the same GLFW Window. To make the actual API calls, we have [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.h)
 which gets instantiated [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.cpp#L20) (during the initialisation of ```RenderCommand```). Naturally, it seems that only one instantiation is enough, which gets confirmed by the fact that there is only one ```s_RendererAPI``` getting filled once, based on selected ```RendererAPI::API```.
