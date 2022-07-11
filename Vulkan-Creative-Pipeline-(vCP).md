@@ -315,6 +315,10 @@ void VulkanContext::Init()
 ```
 Please note we are leaving the topic of [```synchronicity```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L116) for now, but revisit it properly when discussing ```RendererAPI```.
 
+Now we arrive at the minor but still relevant stuff of "pushing/uploading data to GPU" which, for now, chiefly include ```UniformBufferObjects``` and ```Textures```. I shall write descriptions on them later.
+
+So let me resume my original train of thoughts on how Vulkan is introduced in Karma. On GLFW Window creation ```VulkanContext``` is initialised, that much is clear. We have basic setup and environment for making Vulkan API calls whose visual results can be directed to the same GLFW Window. To make the actual API calls, we have [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.h)
+which gets instantiated [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RenderCommand.cpp#L20) (during the initialisation of ```RenderCommand```). Naturally, it seems that only one instantiation is enough, which gets confirmed by the fact that there is only one ```s_RendererAPI``` getting filled once, based on selected ```RendererAPI::API```.
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
 CreateDescriptorSetLayout()
