@@ -488,10 +488,18 @@ The summary of graphics-pipeline creation is as follows
 2. Configure settings for them and create relevant handle Vulkan can understand.
 3. Specify the vertex data (vertexInputInfo{}), parsed from ```Mesh```'s vertexbuffer (my personal favorite [algorithm](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L212)!), stored in [```m_bindingDescription```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L219-L221) and [```m_attributeDescriptions```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L212) (which are different from [```DescriptorSet dstBinding```](https://www.khronos.org/registry/vulkan/specs/1.3-extensions/man/html/VkWriteDescriptorSet.html) like done [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L339-L347) and [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L280), which, in turn, match with the [```VertexShader```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Resources/Shaders/shader.vert#L6-L8) locations).
 4. Then we arrive at the point where we define the primitives type for rendering, via ```InputAssembly```. Needless to say, the topology we thing naturally fits our taste is ```VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST``` (read the [blog-post](https://ravimohan.net/2020/12/19/first-triangle-drawn-by-karma/) if not convinced with triangular granulation!).
-5. ```ViewPort``` is the specification where in the ```FrameBuffer``` and with what extent the drawing of triangles (the output) is to be done 
+5. ```ViewPort``` is the specification where in the ```FrameBuffer``` and with what extent the drawing of triangles (the output) is to be done. We recall that ```FrameBuffer``` extent is predicated upon ```SwapChainExtent``` (see [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L528-L529)). 
 
+ > ```SwapChainExtent``` is the YardStick of hardware's imaging size capabilities!
+ -The_Cowboy 
+                                                                                                                                                       
+ ```Scissors``` is basically triangle-culler which ensures triangles remain within the specified frame like so
+ ![image](https://user-images.githubusercontent.com/2173654/178700065-57dfda96-3a9e-4683-89cc-5af3266819ec.png)
 
-Let me devote some energy 
+6. Moving on, we specify the rasterizer's properties which are remarkable to me personally. So let me devote some attention
+  - 
+
+Let me devote some energy                                  
 
 
 Flow charts are generated from [here](https://app.[diagrams.net](https://app.diagrams.net/)/)
