@@ -509,6 +509,17 @@ The summary of graphics-pipeline creation is as follows
   
       ![VulkanPrimitesFillMode](https://user-images.githubusercontent.com/2173654/178858937-0117058b-292b-4909-b101-ef6e51d715d5.png)
 
+    - The ```cullMode``` variable determines the type of face culling to use. You can disable culling, cull the front faces, cull the back faces or both. The frontFace variable specifies the vertex order for faces to be considered front-facing and can be clockwise or counterclockwise.
+
+7. Multisampling is the next one on list. It is chiefly used for anti-aliasing.
+8. Depth stencil test is for just what the name suggests, testing the depth of new fragments against the depth buffer present already and discard on the spedified basis. The ```depthCompareOp``` field specifies the comparison that is performed to keep or discard fragments. We're sticking to the convention of lower depth = closer, so the depth of new fragments should be less. And this is how we get rid of Escher nuiance (if we want that is).
+9. After a fragment shader has returned a color, it needs to be combined with the color that is already in the framebuffer. This transformation is known as color blending and there are two ways to do it:
+
+    - Mix the old and new value to produce a final color
+    - Combine the old and new value using a bitwise operation
+
+    If blendEnable is set to ```VK_FALSE```, then the new color from the fragment shader is passed through unmodified. Otherwise, the two mixing  operations are performed to compute a new color. The resulting color is AND'd with the colorWriteMask to determine which channels are actually passed through.
+
 Let me devote some energy                                  
 
 
