@@ -30,12 +30,12 @@ KarmaEngine
 │   │   │   ...
 │   │   │
 │   │   └───Platform
-│   │   │
-│   │   └───Linux
-│   │   └───Mac
-│   │   └───OpenGL
-│   │   └───VUlkan
-│   │   └───Windows
+│   │       │
+│   │       └───Linux
+│   │       └───Mac
+│   │       └───OpenGL
+│   │       └───VUlkan
+│   │       └───Windows
 │   │        
 │   │   Karma.h
 │   │   ...
@@ -490,14 +490,24 @@ The summary of graphics-pipeline creation is as follows
 4. Then we arrive at the point where we define the primitives type for rendering, via ```InputAssembly```. Needless to say, the topology we thing naturally fits our taste is ```VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST``` (read the [blog-post](https://ravimohan.net/2020/12/19/first-triangle-drawn-by-karma/) if not convinced with triangular granulation!).
 5. ```ViewPort``` is the specification where in the ```FrameBuffer``` and with what extent the drawing of triangles (the output) is to be done. We recall that ```FrameBuffer``` extent is predicated upon ```SwapChainExtent``` (see [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L528-L529)). 
 
- > ```SwapChainExtent``` is the YardStick of hardware's imaging size capabilities!
- -The_Cowboy 
+    > ```SwapChainExtent``` is the YardStick of hardware's imaging size capabilities!
+    -The_Cowboy 
                                                                                                                                                        
- ```Scissors``` is basically triangle-culler which ensures triangles remain within the specified frame like so
- ![image](https://user-images.githubusercontent.com/2173654/178700065-57dfda96-3a9e-4683-89cc-5af3266819ec.png)
+    ```Scissors``` is basically triangle-culler which ensures triangles remain within the specified frame like so
+    ![image](https://user-images.githubusercontent.com/2173654/178700065-57dfda96-3a9e-4683-89cc-5af3266819ec.png)
 
-6. Moving on, we specify the rasterizer's properties which are remarkable to me personally. So let me devote some attention
-  - 
+6. Moving on, we specify the rasterizer's properties which are remarkable to me personally. So let me devote some attention (for verbose information please consult [here](https://vulkan-tutorial.com/Drawing_a_triangle/Graphics_pipeline_basics/Fixed_functions))
+    - If ```depthClampEnable``` is set to ```VK_TRUE```, then fragments that are beyond the near and far planes are clamped to them as opposed   to discarding them. This is useful in some special cases like shadow maps.
+    
+    - The ```polygonMode``` determines how fragments are generated for geometry. The following modes are available:
+
+        - ```VK_POLYGON_MODE_POINT```: polygon vertices are drawn as points
+
+        - ```VK_POLYGON_MODE_FILL```: fill the area of the polygon with fragments
+
+        - ```VK_POLYGON_MODE_LINE```: polygon edges are drawn as lines
+  
+      ![VulkanPrimitesFillMode](https://user-images.githubusercontent.com/2173654/178858937-0117058b-292b-4909-b101-ef6e51d715d5.png)
 
 Let me devote some energy                                  
 
