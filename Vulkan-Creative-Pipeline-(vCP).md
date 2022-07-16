@@ -520,12 +520,39 @@ The summary of graphics-pipeline creation is as follows
 
     If blendEnable is set to ```VK_FALSE```, then the new color from the fragment shader is passed through unmodified. Otherwise, the two mixing  operations are performed to compute a new color. The resulting color is AND'd with the colorWriteMask to determine which channels are actually passed through.
 
-Now that we understand the graphics pipeline let me focus my attention towards the notion of ```DescriptorSets```. The push constants can be used to upload the data (like coordinates etc) from CPU to GPU, but in a limited size. For larger size of data, Vulkan provides the notion of ```DescriptorSets``` using which we can upload entire textures and Uniform buffers (basically the ```VkBuffer```). The relevant data structure is ```VkDescriptorSet```.
+----------------------------------------
+
+Now that we understand the graphics pipeline let me focus my attention towards the notion of ```DescriptorSets```. The push constants can be used to upload the data (like coordinates etc) from CPU to GPU, but in a limited size. For larger size of data, other than vertex/index buffers, for instance texutres/uniforms, Vulkan provides the notion of ```DescriptorSets``` using which we can upload entire the data (encapsulated by the datasturcture```VkBuffer```) to GPU. The relevant wrapper for the process is ```VkDescriptorSet```.
 
 Every ```DescriptorSet``` instantiation consists of three parts:
 1. Creation of a ```pool```, a memory management scheme, from which the ```VkDescriptorSets``` are allocated.
 2. Creation of layout specifying the apt bindings.
-3. Creation of the actual descriptor sets by culminating with the writing.
+3. Creation of the actual descriptor sets by culminating with the writing in the GPU.
+
+Now we delve deep into the process in some details.
+
+1. [```CreateDescriptorPool```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L252): Here our chief focus is to first list the [type](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDescriptorType.html) of buffers, via [```VkDescriptorPoolSize```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDescriptorPoolSize.html), that we will be using with our ```VertexArray``` and adjust them (```descriptorCount``` number) as per the ```SwapChain``` image numbers. Then we create the ```pool``` based on the data thus generated and breathe freely as far as memory management is concerned!
+
+2. [```CreateDescriptorSetLayout```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L270): Here we specify the [```binding```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDescriptorSetLayoutBinding.html) and flags for each descriptor-type. This is the binding that we specify in the shader like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Resources/Shaders/shader.vert#L14)
+    ```GLSL
+    layout(std140, binding = 0) uniform MVPUniformBufferObject
+    {
+        mat4 u_Projection;
+        mat4 u_View;
+    };
+    ```
+
+3. [```CreateDescriptorSets```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L309): Now we actually prepare working instances of the ```VkDescriptorSet``` by first resizing, in conformation with the ```SwapChain``` image size, then allocating them via [```vkAllocateDescriptorSets```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkAllocateDescriptorSets.html). Finally we write buffer/image information using [```VkWriteDescriptorSet```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkWriteDescriptorSet.html) like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L326-L353), image by image of the ```SwapChain```
+    ```C++
+    descriptorWrites[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    descriptorWrites[0].dstSet = m_descriptorSets[i];
+    descriptorWrites[0].dstBinding = m_Shader->GetUniformBufferObject()->GetBindingPointIndex();
+    descriptorWrites[0].dstArrayElement = 0;
+    descriptorWrites[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+    descriptorWrites[0].descriptorCount = 1;
+    descriptorWrites[0].pBufferInfo = &bufferInfo;
+    ```
+    As far as I can see, it seems ```dstBinding``` should match the ```VkDescriptorSetLayout```'s ```binding``` (an [insight](https://gamedev.stackexchange.com/a/189951)).
 
 ----------------------------------------
 
