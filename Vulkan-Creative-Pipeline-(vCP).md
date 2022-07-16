@@ -487,7 +487,7 @@ The summary of graphics-pipeline creation is as follows
 1. First convert all the vertex/fragment shaders into the form ([VkShaderModule](https://www.khronos.org/registry/vulkan/specs/1.3-extensions/man/html/VkShaderModule.html)) Vulkan understands.
 2. Configure settings for them and create relevant handle Vulkan can understand.
 3. Specify the vertex data (vertexInputInfo{}), parsed from ```Mesh```'s vertexbuffer (my personal favorite [algorithm](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L212)!), stored in [```m_bindingDescription```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L219-L221) and [```m_attributeDescriptions```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L212) (which are different from [```DescriptorSet dstBinding```](https://www.khronos.org/registry/vulkan/specs/1.3-extensions/man/html/VkWriteDescriptorSet.html) like done [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L339-L347) and [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L280), which, in turn, match with the [```VertexShader```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Resources/Shaders/shader.vert#L6-L8) locations).
-4. Then we arrive at the point where we define the primitives type for rendering, via ```InputAssembly```. Needless to say, the topology we thing naturally fits our taste is ```VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST``` (read the [blog-post](https://ravimohan.net/2020/12/19/first-triangle-drawn-by-karma/) if not convinced with triangular granulation!).
+4. Then we arrive at the point where we define the primitives type for rendering, via ```InputAssembly```. Needless to say, the topology we think naturally fits our taste is ```VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST``` (read the [blog-post](https://ravimohan.net/2020/12/19/first-triangle-drawn-by-karma/) if not convinced with triangular granulation!).
 5. ```ViewPort``` is the specification where in the ```FrameBuffer``` and with what extent the drawing of triangles (the output) is to be done. We recall that ```FrameBuffer``` extent is predicated upon ```SwapChainExtent``` (see [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L528-L529)). 
 
     > ```SwapChainExtent``` is the YardStick of hardware's imaging size capabilities!
@@ -519,6 +519,15 @@ The summary of graphics-pipeline creation is as follows
     - Combine the old and new value using a bitwise operation
 
     If blendEnable is set to ```VK_FALSE```, then the new color from the fragment shader is passed through unmodified. Otherwise, the two mixing  operations are performed to compute a new color. The resulting color is AND'd with the colorWriteMask to determine which channels are actually passed through.
+
+Now that we understand the graphics pipeline let me focus my attention towards the notion of ```DescriptorSets```. The push constants can be used to upload the data (like coordinates etc) from CPU to GPU, but in a limited size. For larger size of data, Vulkan provides the notion of ```DescriptorSets``` using which we can upload entire textures and Uniform buffers (basically the ```VkBuffer```). The relevant data structure is ```VkDescriptorSet```.
+
+Every ```DescriptorSet``` instantiation consists of three parts:
+1. Creation of a ```pool```, a memory management scheme, from which the ```VkDescriptorSets``` are allocated.
+2. Creation of layout specifying the apt bindings.
+3. Creation of the actual descriptor sets by culminating with the writing.
+
+----------------------------------------
 
 Let me devote some energy                                  
 
