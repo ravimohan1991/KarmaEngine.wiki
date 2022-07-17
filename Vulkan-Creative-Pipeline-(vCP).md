@@ -193,6 +193,8 @@ KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create logical device!");
 ```
 The ```m_device``` reference is very important because every Vulkan, and hence Real-Time graphics rendering, process/infrastructure shall query this for relevant instantiation and hardware information.
 
+On the other hand, ```m_physicalDevice``` is more direct reference to the GPU, used chiefly for querying the "primitive" properties like available extensions, queue families, and device features.
+
 **3. SwapChain formation**
 I'd like to imagine ```FrameBuffer``` as a final dev-finished and processed software information before it is sent to the hardware for physical display of whatever we want to render. Vulkan gives the desired generic control by requiring the programmer to specify the nature of presentation of ```images``` (on hardware) from the queue (stacked in the ```FrameBuffer```) and calls it ```SwapChain```. The code is written like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L538)
 ```C++
