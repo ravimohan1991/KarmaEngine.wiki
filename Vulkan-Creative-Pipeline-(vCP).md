@@ -558,6 +558,14 @@ Now we delve deep into the process in some details.
 
 ----------------------------------------
 
+In this section, we would like to understand the notion of binding of ```VertexBuffer``` and ```IndexBuffer``` via ```GrpahicsPipelie```. First we observe that the ```VertexShader``` should have the following [code](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Resources/Shaders/shader.vert#L6-L8) (or, to say the least, in effect)
+```GLSL
+layout(location = 0) in vec3 inPosition;
+layout(location = 1) in vec2 inUV;
+layout(location = 2) in vec4 inColor;
+```
+They are known as [```Attribute Indices```](https://www.khronos.org/opengl/wiki/Layout_Qualifier_(GLSL)#Vertex_shader_attribute_index) useful for identifying the sequece of attributes in a well behaved (interleaved) ```VertexBuffer```.
+
 Let me devote some energy                                  
 
 
