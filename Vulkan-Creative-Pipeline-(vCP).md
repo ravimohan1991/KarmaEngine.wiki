@@ -564,7 +564,33 @@ layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec2 inUV;
 layout(location = 2) in vec4 inColor;
 ```
-They are known as [```Attribute Indices```](https://www.khronos.org/opengl/wiki/Layout_Qualifier_(GLSL)#Vertex_shader_attribute_index) useful for identifying the sequece of attributes in a well behaved (interleaved) ```VertexBuffer```.
+They (layout(loation = 0) etc) are known as [```Attribute Indices```](https://www.khronos.org/opengl/wiki/Layout_Qualifier_(GLSL)#Vertex_shader_attribute_index) useful for identifying the sequece of attributes in a well behaved (interleaved) ```VertexBuffer```. Karma has a decent algorithm ([code](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Mesh.cpp#L119)) for interleaving and forming [```BufferLayout```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Buffer.h#L110) (for strategic bulk binding to ```CommandBuffers```, especially for Vulkan) like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/Mesh.cpp#L174-L194)
+```C++
+void Mesh::GaugeVertexDataLayout(aiMesh* meshToProcess, BufferLayout& buffLayout)
+{
+	buffLayout.PushElement({ ShaderDataType::Float3, "v_Position" }); <------------- Corresponds to layout(location = 0)
+
+	if (meshToProcess->mTextureCoords != nullptr)
+	{
+		buffLayout.PushElement({ ShaderDataType::Float2, "v_UV" }); <------------- Corresponds to layout(location = 1)
+	}
+	if (meshToProcess->mColors[0] != nullptr)
+	{
+		buffLayout.PushElement({ ShaderDataType::Float4, "v_Color" }); <------------- Corresponds to layout(location = 2)
+	}
+	if (meshToProcess->mNormals != nullptr)
+	{
+		buffLayout.PushElement({ ShaderDataType::Float3, "v_Normal" }); <------------- Corresponds to so on ...
+	}
+	if (meshToProcess->mTangents != nullptr)
+	{
+		buffLayout.PushElement({ ShaderDataType::Float3, "v_Tangent" });
+	}
+}
+```
+Now let me chalk out the pseudo code for the interleaving of ```VertexBuffer``` and caching the information in apt data-structures. 
+
+
 
 Let me devote some energy                                  
 
