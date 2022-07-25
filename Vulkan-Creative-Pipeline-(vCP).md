@@ -592,6 +592,7 @@ Now let me chalk out the pseudo code for the interleaving of ```VertexBuffer``` 
 ![image](https://user-images.githubusercontent.com/2173654/180890681-03c2ce3c-fc0c-437b-99ed-fc1673544bf3.png)
 
 Once ```VertexData``` and ```IndexData``` data blocks are prepared, the relevant (based on [```RendererAPI::s_API```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Karma/Renderer/RendererAPI.cpp#L5)) implementation of ```Vertex/IndexBuffer``` takes over and instantitiates corresponding, tailored processed, buffer.
+
 ----------------------------------------
 
 Let me devote some energy                                  
