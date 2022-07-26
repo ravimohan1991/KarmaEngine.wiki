@@ -53,4 +53,8 @@ void VulkanVertexBuffer::CreateBuffer(VkDeviceSize size, VkBufferUsageFlags usag
 	vkBindBufferMemory(m_Device, buffer, bufferMemory, 0);
 }
 ```
-[```sharingMode```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkSharingMode.html) is an enum specifying the accessibility of the resource to single or multiple queue families (for our purposes, buffer is meant for graphics queue only), hence the ```VK_SHARING_MODE_EXCLUSIVE```. 
+[```sharingMode```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkSharingMode.html) is an enum specifying the accessibility of the resource to single or multiple queue families (for our purposes, buffer is meant for graphics queue only), hence the ```VK_SHARING_MODE_EXCLUSIVE```. With the size and usage ([```VK_BUFFER_USAGE_TRANSFER_SRC_BIT```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkBufferUsageFlagBits.html#_description) meaning transferrable) specification, we create the Vulkan buffer.
+
+Next, we query for the memory requirements (for desired control, may give performance advantage) by querying the device with the buffer created in the previous step. [```VkGetBufferMemoryRequirements```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkGetBufferMemoryRequirements.html) is handy for the purpose.
+
+Finally, the memory is allocated (with the [property](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkMemoryPropertyFlagBits.html#_description) of ```vkMapMemory``` enabled and enough gap be present between the ```host``` and ```device```) and buffer is bound to that. This is what we are calling staging buffer. 
