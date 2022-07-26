@@ -15,3 +15,42 @@ The ```Vulkan``` specific data-structures that we shall be using are:
 1. [```VkDeviceSize```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDeviceSize.html): For storing the total size of ```vertexData```.
 2. [```VkBuffer```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkBuffer.html) :
 3. [```VkDeviceMemory```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDeviceMemory.html) :
+
+Buffer instantiation is two-fold process. First we create CPU-memory accessible buffer, and from there, we upload the data to GPU memory. So the process arrow goes like
+```
+vertexData --> 1. Staging Buffer (CPU readable) --> 2. Final Buffer (GPU readable)
+```
+The reason is
+> The most optimal memory has the ```VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT``` flag and is usually not accessible by the CPU on dedicated graphics cards.
+
+Let me describe a helper function [```CreateBuffer```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanBuffer.cpp#L73)
+with the arguments specifying the buffer size,  usage flags, and memory properties.
+```C++
+void VulkanVertexBuffer::CreateBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties,
+	VkBuffer& buffer, VkDeviceMemory& bufferMemory)
+{
+	VkBufferCreateInfo bufferInfo{};
+	bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+	bufferInfo.size = size;
+	bufferInfo.usage = usage;
+        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+	VkResult result = vkCreateBuffer(m_Device, &bufferInfo, nullptr, &buffer);
+
+	KR_CORE_ASSERT(result == VK_SUCCESS, "Failed to create vertexbuffer");
+
+	VkMemoryRequirements memRequirements;
+	vkGetBufferMemoryRequirements(m_Device, buffer, &memRequirements);
+
+	VkMemoryAllocateInfo allocInfo{};
+	allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+	allocInfo.allocationSize = memRequirements.size;
+	allocInfo.memoryTypeIndex = FindMemoryType(memRequirements.memoryTypeBits, properties);
+
+	VkResult resultm = vkAllocateMemory(m_Device, &allocInfo, nullptr, &bufferMemory);
+
+	KR_CORE_ASSERT(resultm == VK_SUCCESS, "Failed to allocate vertexbuffer memory");
+	vkBindBufferMemory(m_Device, buffer, bufferMemory, 0);
+}
+```
+[```sharingMode```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkSharingMode.html) is an enum specifying the accessibility of the resource to single or multiple queue families (for our purposes, buffer is meant for graphics queue only), hence the ```VK_SHARING_MODE_EXCLUSIVE```. 
