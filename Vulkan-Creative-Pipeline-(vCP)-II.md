@@ -120,3 +120,7 @@ void VulkanVertexBuffer::CopyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDe
 }
 ```
 In effect that should mean issuing commands to perform the copying as envisioned above along with the usual bells and whistles.
+
+-------------------------------------------------------------------------
+
+Now we arrive at the point where the role of [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp) can be described. For that we recall the sequence of routines ```Karma``` 
