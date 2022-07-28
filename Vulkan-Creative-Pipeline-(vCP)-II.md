@@ -13,8 +13,8 @@ V#A#(N) = Vertex Number Attribute Number (Optional Name)
 The ```Vulkan``` specific data-structures that we shall be using are:
 
 1. [```VkDeviceSize```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDeviceSize.html): For storing the total size of ```vertexData```.
-2. [```VkBuffer```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkBuffer.html) :
-3. [```VkDeviceMemory```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDeviceMemory.html) :
+2. [```VkBuffer```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkBuffer.html) : Vulkan's buffer data structure.
+3. [```VkDeviceMemory```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkDeviceMemory.html) : Handle for relevant hardware memory.
 
 Buffer instantiation is two-fold process. First we create CPU-memory accessible buffer, and from there, we upload the data to GPU memory. So the process arrow goes like
 ```
