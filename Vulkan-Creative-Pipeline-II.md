@@ -57,4 +57,30 @@ void VulkanVertexBuffer::CreateBuffer(VkDeviceSize size, VkBufferUsageFlags usag
 
 Next, we query for the memory requirements (for desired control, may give performance advantage) by querying the device with the buffer created in the previous step. [```VkGetBufferMemoryRequirements```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkGetBufferMemoryRequirements.html) is handy for the purpose.
 
-Finally, the memory is allocated (with the [property](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkMemoryPropertyFlagBits.html#_description) of ```vkMapMemory``` enabled and enough gap be present between the ```host``` and ```device```) and buffer is bound to that. This is what we are calling staging buffer. 
+Finally, the memory is allocated (with the [property](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkMemoryPropertyFlagBits.html#_description) of ```vkMapMemory``` enabled and enough gap be present between the ```host``` and ```device```) and buffer is bound to that. This is what we are calling staging buffer. It is visible to host only (for dedicated ICs). The code [is](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanBuffer.cpp#L16)
+```C++
+CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+			stagingBuffer, stagingBufferMemory);
+```
+
+Next, we shall instantiate the buffer for local device's access, using the same ```CreateBuffer``` abstraction, but, with device relevant flags. For that we need a way to bring the memory object (of staging buffer) into the application address space for relevant operations (like uploading to GPU). The code begins with the following [lines](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanBuffer.cpp#L20-L22)
+```
+void* data;
+vkMapMemory(m_Device, stagingBufferMemory, 0, size, 0, &data);
+memcpy(data, vertices, (size_t)size);
+vkUnmapMemory(m_Device, stagingBufferMemory);
+```
+[```vkMapMemory```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkMapMemory.html) does the trick and attaches the "host-accessible (CPU accessible here) pointer to the beginning of the application mapped range".
+
+[```memcpy```](https://cplusplus.com/reference/cstring/memcpy/) fills up the range or application residing memory object with the data we so meticulously bundled earlier. After that we free the memory and happy ending!
+
+Finally it is GPU upload ready buffer creation (sti) like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanBuffer.cpp#L24)
+```C++
+CreateBuffer(size, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+			m_VertexBuffer, m_VertexBufferMemory);
+```
+
+-------------------------------------------------------------------------
+
+
+ 
