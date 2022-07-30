@@ -123,4 +123,59 @@ In effect that should mean issuing commands to perform the copying as envisioned
 
 -------------------------------------------------------------------------
 
-Now we arrive at the point where the role of [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp) can be described. For that we recall the sequence of routines ```Karma``` 
+Now we arrive at the point where the role of [```VulkanRendererAPI```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp) can be described. For that we recall the sequence of routines ```Karma``` calls during the ```OnUpdate``` operation
+
+```C++
+virtual void OnUpdate(float deltaTime) override
+{
+	Karma::RenderCommand::SetClearColor(/* Some Color */);
+	
+        Karma::RenderCommand::Clear();
+
+	Karma::Renderer::BeginScene();
+	
+	/* Process materials and Bind Vertex Array. */
+	
+	Karma::Renderer::Submit(/* Some Vertex Array */);
+
+	Karma::Renderer::EndScene();
+}
+```
+Clearly the role of ```VulkanRendererAPI``` is to accept the ```m_ClearColor``` parameter and provide a ```Vulkan``` means to Karma for issuing the draw commands for a given scene. So let me dissect it and explain how seemingly disparate things (OpenGL and Vulkan rendering) are handled by alignment within the same logical (```OnUpdate``` sequence) structure.
+
+First, in the [```BeginScene```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L34)
+```C++
+void VulkanRendererAPI::BeginScene()
+{
+	if (m_bAllocateCommandBuffers)
+	{
+		AllocateCommandBuffers();
+		m_bAllocateCommandBuffers = false;
+	}
+}
+```
+command buffers are allocated. For that we basically fish for the ```CommandPool``` which we instantiated while creating the [```VulkanContext```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L482) and match the ```m_CommandBuffers``` size with that of ```SwapChainFrameBuffer``` (for obvious reason of painting on them separately?).
+
+The section between ```BeginScene``` and ```Submit``` is a gray area for me, in the sense, that I need to identify the ```Vulkan``` equivalent of ```OpenGL```'s [```glBindVertexArray```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/OpenGL/OpenGLVertexArray.cpp#L48). Is it the generation of ```Vulkan``` graphics-pipeline which includes [```m_bindingDescription```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanVertexArray.cpp#L69) when there are multiple ```VulkanVertexArrays``` meaning multiple graphics-pipelines.
+
+Moving on, for ```Submit```, ```OpenGL``` issues the [```glDrawElements```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/OpenGL/OpenGLRendererAPI.cpp#L16) call. ```Vulkan``` equivalent is a sequence of the following
+```
+1. Record the commandbuffers
+2. Submit the commandbuffers
+3. Reset the commandbuffers
+``` 
+also this is the place where a seminar on ```Syncronicity``` is relevant, so we will be discussing that.
+
+### Recording CommandBuffers
+The relevant code can be found [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L58). We will be needing the following raw materials
+1. Renderpass (the one specifying number of depth buffers, color attachments)
+2. Framebuffer (finished image and render-ready information)
+3. SwapchainExtent (how much fraction of window frame to use for rendering)
+4. ClearColor 
+5. VulkanVertexArrays (consisting of graphics-pipeline (each?), vertexbuffers, and indexbuffers)
+
+The recording basically involves (frame by frame?)
+1. supplying the renderpass, framebuffer, swapchainextent, and clearcolor information to commandbuffers
+2. iterating through all the vertexarrays and doing the necessary binding of pipelines (implying one vertexarray should have one graphics pipeline), vertex and index buffers, descriptor sets (for uniforms and textures and all that).
+
+### Submit CommandBuffers
