@@ -167,7 +167,7 @@ Moving on, for ```Submit```, ```OpenGL``` issues the [```glDrawElements```](http
 also this is the place where a seminar on ```Syncronicity``` is relevant, so we will be discussing that.
 
 ### Recording CommandBuffers
-The relevant code can be found [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L58). We will be needing the following raw materials
+The relevant code can be found [here](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L58). We will be needing the following raw materials (in this specific order)
 1. Renderpass (the one specifying number of depth buffers, color attachments)
 2. Framebuffer (finished image and render-ready information)
 3. SwapchainExtent (how much fraction of window frame to use for rendering)
@@ -179,3 +179,15 @@ The recording basically involves (frame by frame?)
 2. iterating through all the vertexarrays and doing the necessary binding of pipelines (implying one vertexarray should have one graphics pipeline), vertex and index buffers, descriptor sets (for uniforms and textures and all that).
 
 ### Submit CommandBuffers
+Submitting the commandbuffers is a Herculean task because most of the acclaimed ```Vulkan``` advantage would be realized if this step is taken properly, I think. The final code block that is the exclamation mark to everything, punctuated by (Rage) coffee sips, that has led to this point. So we understand it right with all the complexity analysis and how different disparate parts fit together in harmonious way. A high-level overview of what we want to achieve is (for each rendering loop)
+
+1. Wait for the previous frame to finish
+2. Acquire an image from the swap chain
+3. Record a command buffer which draws the scene onto that image
+4. Submit the recorded command buffer
+5. Present the swap chain image
+
+We are at step 4. A chief ```Vulkan``` advantage is the ```syncronization``` primitive
+> A core design philosophy in Vulkan is that synchronization of execution on the GPU is explicit. The order of operations is up to us to define using various synchronization primitives which tell the driver the order we want things to run in. This means that many Vulkan API calls which start executing work on the GPU are asynchronous, the functions will return before the operation has finished.
+
+There are three function calls, done simultaneously, and having different completion time durations.
