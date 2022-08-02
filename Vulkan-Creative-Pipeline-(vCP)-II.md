@@ -187,7 +187,43 @@ Submitting the commandbuffers is a Herculean task because most of the acclaimed 
 4. Submit the recorded command buffer
 5. Present the swap chain image
 
-We are at step 4. A chief ```Vulkan``` advantage is the ```syncronization``` primitive
+We would want to encapsulate all of the above steps under the umbrella of [```SubmitCommandBuffers```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L162). A chief ```Vulkan``` advantage is the ```syncronization``` primitive
 > A core design philosophy in Vulkan is that synchronization of execution on the GPU is explicit. The order of operations is up to us to define using various synchronization primitives which tell the driver the order we want things to run in. This means that many Vulkan API calls which start executing work on the GPU are asynchronous, the functions will return before the operation has finished.
 
-There are three function calls, done simultaneously, and having different completion time durations.
+There are three function calls, done simultaneously (please see [```SubmitCommandBuffers```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L162)), which have operations needing varied time periods for completion, depending upon the complexity of tasks.
+
+1. Acquire an image from the swap chain ([```vkAcquireNextImageKHR```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkAcquireNextImageKHR.html))
+2. Execute commands that draw onto the acquired image ([```vkQueueSubmit```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkQueueSubmit.html))
+3. Present that image to the screen for presentation, returning it to the swapchain ([```vkQueuePresentKHR```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkQueuePresentKHR.html))
+
+Thus, as apparent, they are resource heavy (issuing drawcalls and executing is no turbo-C++ job) which justify their "```async```" nature and ```Vulkan``` provides tools to handle just that. Since the function **operations** are asynchronous, ```SubmitCommandBuffers``` returns before the completion of functions' operations and it becomes our duty (or job) to ensure that the operations are done in the specified order because each of the "next" function operation needs the "previous" function operation to complete first.
+
+There are two kinds of ```Vulkan``` primitives that we shall be using
+1. [Semaphores](https://vulkan-tutorial.com/en/Drawing_a_triangle/Drawing/Rendering_and_presentation#page_Semaphores) - Waiting happens on the GPU (device) side
+2. [Fences](https://vulkan-tutorial.com/en/Drawing_a_triangle/Drawing/Rendering_and_presentation#page_Fences) - Waiting happens on the CPU (host) side
+
+The common factor is the existence of a way to flag the completion of tasks (when aptly recorded commandbuffers are submitted via [vkQueueSubmit](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkQueueSubmit.html)) on the device (GPU), for host (GPU) device (CPU) based instructions. Once the flag becomes ```signaled```, that marks the culmination of the task, meaning next task on the list can begin (with unsignaled flag). Thus we can have ordered execution of tasks irrespective of their operation time-periods. The primitives come in handy for "synchronizing" operations on CPU and GPU in an orderly fashion. On [Vulkan-Tutorial](https://vulkan-tutorial.com/en/Drawing_a_triangle/Drawing/Rendering_and_presentation#page_Semaphores) much harsh word, block, is used, whereas we would like to think that as graceful waiting of CPU for completion of operations on GPU (for instance downloading of image data for storing in HDD).
+
+We basically have two things to take care of, in this routine ([```SubmitCommandBuffers```](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanRendererAPI.cpp#L162)). Namely 
+1. SwapChain operations (running sequence of whatever we have recorded in CommandBuffers)
+2. Waiting for the previous frame for completion
+
+Since swapchain operations are done on GPU (device) side, we can merrily keep on following later instructions, in the CPU (host), without a care if they got completed on the device. So, in the big picture, we have
+```C++
+virtual void OnUpdate(float deltaTime) override
+{ 
+        ...
+	Karma::Renderer::Submit()
+        {
+		Vulkan::DrawIndexed()
+                {
+ 			RecordCommandBuffers();
+                        SubmitCommandBuffers()
+                        {
+                                
+                        }
+                }
+        }      
+	...
+}
+```
