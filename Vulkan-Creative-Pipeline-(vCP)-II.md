@@ -227,3 +227,8 @@ virtual void OnUpdate(float deltaTime) override
 	...
 }
 ```
+Now let me make certain assumptions, just so it is simple enough to explain what happens during each game-rendering loop
+1. Vsync is on
+2. Monitor has refresh rate of 60.00 Hz
+
+This would imply that 
