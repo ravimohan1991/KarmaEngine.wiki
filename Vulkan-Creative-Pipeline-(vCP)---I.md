@@ -200,6 +200,7 @@ I'd like to imagine ```FrameBuffer``` as a final dev-finished and processed soft
 ```C++
 void VulkanContext::CreateSwapChain()
 {
+        VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);// Analogous to v-sync
         ...
 	VkResult result = vkCreateSwapchainKHR(m_device, &createInfo, nullptr, &m_swapChain);
 
