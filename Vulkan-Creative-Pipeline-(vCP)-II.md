@@ -231,4 +231,19 @@ Now let me make certain assumptions, just so it is simple enough to explain what
 1. Vsync is on
 2. Monitor has refresh rate of 60.00 Hz
 
-This would imply that 
+This would imply that in each second, there is a need for 60 iterations of ```OnUpdate``` routine with the bottle-neck determined by the ```SubmitCommandBuffers``` (involving intense rendering draw-calls and whatnot). Here we visit the swapchain section where we declared the presentmode like [so](https://github.com/ravimohan1991/KarmaEngine/blob/e5a4ddac7dc5d0d392845c0c0991a28b92e3f2c4/Karma/src/Platform/Vulkan/VulkanContext.cpp#L543)
+```C++
+void VulkanContext::CreateSwapChain()
+{
+	...
+	VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);// Analogous to v-sync
+	...
+}
+```
+Specifically we are looking for the enum ```VK_PRESENT_MODE_MAILBOX_KHR``` for locking update frequency. More information is present [here](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkPresentModeKHR.html#_description).
+
+So, at the start of the ```SubmitCommandBuffers```, we want to wait until the previous frame has finished, so that the command buffer and semaphores are available for use. To do that, we write (leverage [```vkWaitForFences```](https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/vkWaitForFences.html))
+```C++
+vkWaitForFences(VulkanHolder::GetVulkanContext()->GetLogicalDevice(), 1, &m_InFlightFences[m_CurrentFrame], VK_TRUE, UINT64_MAX);
+``` 
+The [vkWaitForFences](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/vkWaitForFences.html) function takes an array of fences and waits on the host for either any or all of the fences to be signaled before returning. The VK_TRUE we pass here indicates that we want to wait for all fences, but in the case of a single one it doesn't matter. This function also has a timeout parameter that we set to the maximum value of a 64 bit unsigned integer, UINT64_MAX, which effectively disables the timeout.
