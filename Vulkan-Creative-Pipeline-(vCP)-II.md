@@ -247,3 +247,12 @@ So, at the start of the ```SubmitCommandBuffers```, we want to wait until the pr
 vkWaitForFences(VulkanHolder::GetVulkanContext()->GetLogicalDevice(), 1, &m_InFlightFences[m_CurrentFrame], VK_TRUE, UINT64_MAX);
 ``` 
 The [vkWaitForFences](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/vkWaitForFences.html) function takes an array of fences and waits on the host for either any or all of the fences to be signaled before returning. The VK_TRUE we pass here indicates that we want to wait for all fences, but in the case of a single one it doesn't matter. This function also has a timeout parameter that we set to the maximum value of a 64 bit unsigned integer, UINT64_MAX, which effectively disables the timeout.
+
+The philosophy behind concept of "Frames in Flight" is "why should the command recording of **other** frames on **host** (CPU), suffer or interfere, due to the waiting (via ```vkWaitForFences```) of, or, more harshly, blockage of the instructions on the same **host**, for complete rendering of a frame on **device** (GPU)". Thus the recording of command buffers for subsequent frame may happen whilst the current frame buffer is being rendered on the monitor, whose processing is done on GPU (device). (May need to consider the no-GPU scenario?)
+
+The resources that we have in the current scenario are
+1. Commandbuffers
+2. Semaphores
+3. Fences
+4. UniformBuffers
+5. UniformBuffers Memory
