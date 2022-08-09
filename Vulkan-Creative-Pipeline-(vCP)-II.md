@@ -251,8 +251,8 @@ The [vkWaitForFences](https://www.khronos.org/registry/vulkan/specs/1.0/man/html
 The philosophy behind concept of "Frames in Flight" is "why should the command recording of **other** frames on **host** (CPU), suffer or interfere, due to the waiting (via ```vkWaitForFences```) of, or, more harshly, blockage of the instructions on the same **host**, for complete rendering of a frame on **device** (GPU)". Thus the recording of command buffers for subsequent frame may happen whilst the current frame buffer is being rendered on the monitor, whose processing is done on GPU (device). (May need to consider the no-GPU scenario?)
 
 The resources that we have in the current scenario are
-1. Commandbuffers
-2. Semaphores
-3. Fences
-4. UniformBuffers
-5. UniformBuffers Memory
+1. Commandbuffers[imageindex]
+2. Semaphores[framenumber] (ImageAvailable and Renderfinished)
+3. Fences[framenumber]
+4. UniformBuffers[imageindex]
+5. UniformBuffers Memory[imageindex]
