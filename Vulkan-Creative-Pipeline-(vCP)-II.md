@@ -256,3 +256,9 @@ The resources that we have in the current scenario are
 3. Fences[framenumber]
 4. UniformBuffers[imageindex]
 5. UniformBuffers Memory[imageindex]
+
+A well behaved algorithm suitable for our purposes is chalked out below:
+
+![image](https://user-images.githubusercontent.com/2173654/184115715-4257491b-a339-4fe2-ac85-f542f8f97bad.png)
+
+Here we are managing multiple "frames-on-fly" in order to respect the philosophy written above.
