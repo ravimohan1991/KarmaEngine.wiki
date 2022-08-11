@@ -259,6 +259,6 @@ The resources that we have in the current scenario are
 
 A well behaved algorithm suitable for our purposes is chalked out below:
 
-![image](https://user-images.githubusercontent.com/2173654/184115715-4257491b-a339-4fe2-ac85-f542f8f97bad.png)
+![image](https://user-images.githubusercontent.com/2173654/184116761-b5b9d046-4ae4-4707-8065-ef55bf5913bd.png)
 
 Here we are managing multiple "frames-on-fly" in order to respect the philosophy written above.
