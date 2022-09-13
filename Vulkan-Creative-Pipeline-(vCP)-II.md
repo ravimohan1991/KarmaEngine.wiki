@@ -208,7 +208,7 @@ We basically have two things to take care of, in this routine ([```SubmitCommand
 1. SwapChain operations (running sequence of whatever we have recorded in CommandBuffers)
 2. Waiting for the previous frame for completion
 
-Since swapchain operations are done on GPU (device) side, we can merrily keep on following later instructions, in the CPU (host), without a care if they got completed on the device. So, in the big picture, we have
+Since swapchain operations are done on GPU (device) side, we can merrily keep on following later instructions, in the CPU (host), without bothering (care?) if they got completed on the device. So, in the big picture, we have
 ```C++
 virtual void OnUpdate(float deltaTime) override
 { 
