@@ -264,6 +264,6 @@ A well behaved algorithm suitable for our purposes is chalked out below:
 Here we are managing multiple "frames-on-fly" in order to respect the philosophy written above. The algorithm shall be refined as I mould it into daily use.
 
 Let me imagine the following scenario:
-We have two parameters, ```MAX_FRAMES_IN_FLIGHT``` and the ```m_swapChainImages``` size. The algorithm basically takes an "empty" frame, acquires an image (from swapchain), encapsulates within the frame (using command buffers, descriptors, and whatnot) and finally sends the frame to the GPU whilst waiting for the subsequent (pre-sequent?) frames to clear (i.e culmination of image rendering by GPU and successful retiring back to swap chain stack) and reiterating the process if empty frame is found this way.
+We have two parameters, ```MAX_FRAMES_IN_FLIGHT``` and the ```m_swapChainImages``` size. The algorithm basically takes an "empty" (or flagged clear, defined later) frame, acquires an image (from swapchain), encapsulates within the frame (using command buffers, descriptors, and whatnot) and finally sends the frame to the GPU whilst waiting for the subsequent (pre-sequent?) frames to clear (i.e culmination of image rendering by GPU and successful retiring back to swap chain stack) and reiterating the process if empty frame is found this way.
 
 It seems ```MAX_FRAMES_IN_FLIGHT``` shouldn't exceed swapchainimage array size.
