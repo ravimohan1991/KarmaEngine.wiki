@@ -89,3 +89,6 @@ int main()
 }
 ```
 Note that ```static_cast``` can be used for polymorphic types too. For more information read the answers [here](https://stackoverflow.com/questions/332030/when-should-static-cast-dynamic-cast-const-cast-and-reinterpret-cast-be-used).
+
+--------------------------------------------------------------------------------------------------------
+A [crash-course](https://www.geeksforgeeks.org/difference-between-const-int-const-int-const-and-int-const) on C/C++ pointer gymnastics.
