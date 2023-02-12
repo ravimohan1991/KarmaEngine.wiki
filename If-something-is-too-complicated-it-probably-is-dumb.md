@@ -26,7 +26,7 @@ A decent IDE should be able to guide you to the location of the definition writt
 #define KR_FATAL(...) ::Karma::Log::GetClientLogger()->fatal(__VA_ARGS__)
 ```
 whereas, Karma's log mesa needs the log-text entries via [KarmaLogMesa::AddLog](https://github.com/ravimohan1991/KarmaEngine/blob/114631c8b0b9c864466d929a8c2288ffdefd8b9f/Karma/src/Karma/ImGui/ImGuiMesa.h#L46)
-```
+```C++
 struct KarmaLogMesa
 {
     ...
@@ -37,3 +37,13 @@ struct KarmaLogMesa
     }
 }
 ```
+
+Now given this information the very first thought could be to squeeze ```AddLog``` within the definition of likes of ```KR_CORE_INFO``` like so
+```C++
+#define KR_CORE_INFO(...)\
+::Karma::Log::GetCoreLogger()->info(__VA_ARGS__);\
+Karma::KarmaLogMesa::AddLog // with appropriate insertions of callable routines
+```
+While the solution seems simple, implementation is much more complex. Imagine literally pasting the ```AddLog``` code sentences in every occurrence of ```KR_CORE_INFO``` which introduces **unwanted** coupling between such code and ```KarmaLogMesa``` present in [```ImGuiMesa.h```](https://github.com/ravimohan1991/KarmaEngine/blob/114631c8b0b9c864466d929a8c2288ffdefd8b9f/Karma/src/Karma/ImGui/ImGuiMesa.h). Besides there is most certainly a case of circular dependency (```ImGuiMesa.h``` includes ```Log.h``` which, for this implementation, requires ```ImGuiMesa.h``` include).
+
+This is highly unacceptable at this point already. Wait there is even more complexity associated with the processing of ```__VA_ARGS__``` which requires templates (element of generic programming) with variadic functions
