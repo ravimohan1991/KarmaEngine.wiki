@@ -82,3 +82,5 @@ Then a lucid enough pathway could emerge, depending on the comprehension of the 
 Our programmer equipped with such cultivated knowledge can now search the ```spdlog``` repository with the keyword "callbacks" or do a google search with keywords "spdlog callbacks" and land upon the [PR](https://github.com/gabime/spdlog/pull/2610). The fruits of such method have two-fold benefits. First the programmer gains some confidence about the righteous of the path being taken and gets to know the inner working of ``spdlog``` library in smart way.
 
 The commit [5c51010](https://github.com/ravimohan1991/KarmaEngine/commit/5c51010f30d66c9e6b441e6c4687ce3e6bea3131) shows the implementation of simplicity trumping the complexity, thus reinforcing Einstein's quote capturing natural wisdom, and culminating our demonstration.
+
+Note: I had to sync the ```spdlog``` fork with upstream since the changes in the PR were quite recent. So don't get overwhelmed by the number of changes. File to focus upon should be ```ImGuiMesa.cpp```.
