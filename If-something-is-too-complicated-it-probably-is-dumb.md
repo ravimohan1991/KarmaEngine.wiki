@@ -78,3 +78,7 @@ This is one of those situations where the problem itself is the key to the solut
 #include "spdlog/fmt/ostr.h"
 ```
 Then a lucid enough pathway could emerge, depending on the comprehension of the programmer, that the ```spdf``` loggers instantiated and supplied by the ```Log``` class, when they are required to print the log to OS console, they also print that to our Karma's log mesa. Aso the context of ```callbacks``` emerges. The idea is to associate ```ImGuiMesa::m_KarmaLog.AddLog``` lambda as a callback, thus establishing the logic flow represented by the straight arrows in the cartoon above. Thus the programmer can kill multiple mocking complexities (and couplings) with single stone, breaking the unwanted circular dependency and plunging a level deeper.
+
+Our programmer equipped with such cultivated knowledge can now search the ```spdlog``` repository with the keyword "callbacks" or do a google search with keywords "spdlog callbacks" and land upon the [PR](https://github.com/gabime/spdlog/pull/2610). The fruits of such method have two-fold benefits. First the programmer gains some confidence about the righteous of the path being taken and gets to know the inner working of ``spdlog``` library in smart way.
+
+The commit [5c51010](https://github.com/ravimohan1991/KarmaEngine/commit/5c51010f30d66c9e6b441e6c4687ce3e6bea3131) shows the implementation of simplicity trumping the complexity, thus reinforcing Einstein's quote capturing natural wisdom, and culminating our demonstration.
