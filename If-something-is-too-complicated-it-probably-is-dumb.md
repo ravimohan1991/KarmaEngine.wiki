@@ -64,3 +64,17 @@ class KARMA_API Log
 };
 ```
 with ```editorLog``` routine defined in [```ImGuiMesa.h```](https://github.com/ravimohan1991/KarmaEngine/blob/114631c8b0b9c864466d929a8c2288ffdefd8b9f/Karma/src/Karma/ImGui/ImGuiMesa.h). Not only it produces ton of linking errors, since, apparently, this implementation requires initializers (already defined types) for parameter pack, that is not available or that would beat the purpose of such logging. A little bit of "forced" googling let me to an interesting [article](https://www.artima.com/articles/on-the-tension-between-object-oriented-and-generic-programming-in-c) which talks about the marriage between OOP and generic programming. Remember not all marriages are meant to be, which is certainly true in this case where I am not even sure if type-erasure is the thing I'd want. With couple of days worth of nuisance generated from reading the experts of stackoverflow, I knew the time to take a step back and ponder was upon me!
+
+![image](https://user-images.githubusercontent.com/2173654/218291207-8126f16f-04e6-460c-a480-950c451700ab.png)
+
+This is one of those situations where the problem itself is the key to the solution. The circular dependency that I described earlier (between ```ImGuiMesa``` and ```Log``` systems of Karma) is represented by the cartoon above. To break that kind of dependency, our programmer can consider delving a level deeper into the libraies section of the engine after reading the includes in [```Log.h```](https://github.com/ravimohan1991/KarmaEngine/blob/ae87e60824e7298bd9338c094ebc7416ccfe9e75/Karma/src/Karma/Log.h#L5-L7)
+```C++
+#pragma once
+
+#include "krpch.h"
+
+#include "spdlog/spdlog.h"
+#include "spdlog/sinks/stdout_color_sinks.h"
+#include "spdlog/fmt/ostr.h"
+```
+Then a lucid enough pathway could emerge, depending on the comprehension of the programmer, that the ```spdf``` loggers instantiated and supplied by the ```Log``` class, when they are required to print the log to OS console, they also print that to our Karm's log mesa. Aso the context of ```callbacks``` emerges. The idea is to associate ```ImGuiMesa::m_KarmaLog.AddLog``` lambda as a callback, thus establishing the logic flow represented by the straight arrows in the cartoon above. Thus the programmer can kill multiple mocking complexities (and couplings) with single stone, breaking the unwanted circular dependency and plunging a level deeper.
