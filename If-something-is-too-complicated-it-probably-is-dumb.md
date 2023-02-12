@@ -29,12 +29,12 @@ whereas, Karma's log mesa needs the log-text entries via [KarmaLogMesa::AddLog](
 ```C++
 struct KarmaLogMesa
 {
-    ...
+	...
 
-    static void AddLog(const char* fmt, ...) /*KG_FMTARGS(2) */// <- what in the name of WYSIWYG is this?
-    {
-	...		
-    }
+	static void AddLog(const char* fmt, ...) /*KG_FMTARGS(2) */// <- what in the name of WYSIWYG is this?
+	{
+		...		
+	}
 }
 ```
 
@@ -46,4 +46,21 @@ Karma::KarmaLogMesa::AddLog // with appropriate insertions of callable routines
 ```
 While the solution seems simple, implementation is much more complex. Imagine literally pasting the ```AddLog``` code sentences in every occurrence of ```KR_CORE_INFO``` which introduces **unwanted** coupling between such code and ```KarmaLogMesa``` present in [```ImGuiMesa.h```](https://github.com/ravimohan1991/KarmaEngine/blob/114631c8b0b9c864466d929a8c2288ffdefd8b9f/Karma/src/Karma/ImGui/ImGuiMesa.h). Besides there is most certainly a case of circular dependency (```ImGuiMesa.h``` includes ```Log.h``` which, for this implementation, requires ```ImGuiMesa.h``` include).
 
-This is highly unacceptable at this point already. Wait there is even more complexity associated with the processing of ```__VA_ARGS__``` which requires templates (element of generic programming) with variadic functions
+This is highly unacceptable at this point already. Wait, there is even more complexity associated with the processing of ```__VA_ARGS__``` which requires templates (element of generic programming) with global variadic function with implementation like so
+```C++
+template<typename... Args>
+extern void editorLog(Args &&... args); 
+
+class KARMA_API Log
+{
+	public:
+		...
+		static void SendToEditor(Args &&... args)
+		{
+			editorLog(std::forward<Args>(args)...);
+		}
+
+	...
+};
+```
+with ```editorLog``` routine defined in [```ImGuiMesa.h```](https://github.com/ravimohan1991/KarmaEngine/blob/114631c8b0b9c864466d929a8c2288ffdefd8b9f/Karma/src/Karma/ImGui/ImGuiMesa.h). Not only it produces ton of linking errors, since, apparently, this implementation requires initializers (already defined types) for parameter pack, that is not available or that would beat the purpose of such logging. A little bit of "forced" googling let me to an interesting [article](https://www.artima.com/articles/on-the-tension-between-object-oriented-and-generic-programming-in-c) which talks about the marriage between OOP and generic programming. Remember not all marriages are meant to be, which is certainly true in this case where I am not even sure if type-erasure is the thing I'd want. With couple of days worth of nuisance generated from reading the experts of stackoverflow, I knew the time to take a step back and ponder was upon me!
