@@ -74,7 +74,7 @@ with ```editorLog``` routine defined in [```ImGuiMesa.h```](https://github.com/r
 
 ![image](https://user-images.githubusercontent.com/2173654/218291207-8126f16f-04e6-460c-a480-950c451700ab.png)
 
-This is one of those situations where the problem itself is the key to the solution. The circular dependency that I described earlier (between ```ImGuiMesa``` and ```Log``` systems of Karma) is represented by the cartoon above. To break that kind of dependency, our programmer can consider delving a level deeper into the libraies section of the engine after reading the includes in [```Log.h```](https://github.com/ravimohan1991/KarmaEngine/blob/ae87e60824e7298bd9338c094ebc7416ccfe9e75/Karma/src/Karma/Log.h#L5-L7)
+This is one of those situations where the problem itself is the key to the solution. The circular dependency that I described earlier (between ```ImGuiMesa``` and ```Log``` systems of Karma) is represented by the cartoon above. To break that kind of dependency, our programmer can consider delving a level deeper into the libraries section of the engine after reading the includes in [```Log.h```](https://github.com/ravimohan1991/KarmaEngine/blob/ae87e60824e7298bd9338c094ebc7416ccfe9e75/Karma/src/Karma/Log.h#L5-L7)
 ```C++
 #pragma once
 
