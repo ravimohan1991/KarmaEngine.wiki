@@ -29,3 +29,51 @@ Shader* Shader::Create(const std::string& vertexSrcFile, const std::string& frag
 }
 ```
 Naturally what we need to do is create an abstract class representative of all the possible backends for ```KarmaGui```.
+
+Next thing that the programmer may note is how a backend renderer is initialized. For Vulkan the example is present in [KarmaGuiVUlkanHandler.cpp](https://github.com/ravimohan1991/KarmaEngine/blob/5925a8efe9f5738d80a543fa8268ba1b14fdf905/Karma/src/Karma/KarmaGui/KarmaGuiVulkanHandler.cpp#L1199)
+```C++
+bool KarmaGuiVulkanHandler::KarmaGui_ImplVulkan_Init(KarmaGui_ImplVulkan_InitInfo* info)
+{
+	KarmaGuiIO& io = KarmaGui::GetIO();
+	KR_CORE_ASSERT(io.BackendRendererUserData == nullptr, "Already initialized a renderer backend!");
+
+	// Setup backend capabilities flags
+	KarmaGui_ImplVulkan_Data* backendData = new KarmaGui_ImplVulkan_Data();
+
+        ...
+
+        io.BackendRendererUserData = (void*)backendData;
+	io.BackendRendererName = "Vulkan_Got_Back";
+	io.BackendFlags |= KGGuiBackendFlags_RendererHasVtxOffset;  // We can honor the ImDrawCmd::VtxOffset field, allowing for large meshes.
+
+	...
+
+	return true;
+}
+```
+Amongst many stuff, we instantiate ```backendData``` in the routine which gets assigned to ```io.BackendRendererUserData``` and this is the very same stuff that gets queried in several places for rendering Karma's mesas (or UI). For instance, [here](https://github.com/ravimohan1991/KarmaEngine/blob/5925a8efe9f5738d80a543fa8268ba1b14fdf905/Karma/src/Karma/KarmaGui/KarmaGuiMesa.cpp#L180)
+```C++
+void KarmaGuiMesa::DrawContentBrowser(const std::function< void(std::string) >& openSceneCallback)
+{
+        ...
+	KarmaGui_ImplVulkan_Data* backendData = KarmaGui::GetCurrentContext() ? (KarmaGui_ImplVulkan_Data*)io.BackendRendererUserData : nullptr;
+        ...
+}
+```
+or [here](https://github.com/ravimohan1991/KarmaEngine/blob/5925a8efe9f5738d80a543fa8268ba1b14fdf905/Karma/src/Karma/KarmaGui/KarmaGuiMesa.cpp#L253)
+```C++
+void KarmaGuiMesa::Draw3DModelExhibitorMesa(std::shared_ptr<Scene> scene)
+{
+        ...
+        if (RendererAPI::GetAPI() == RendererAPI::API::Vulkan)
+	{
+		KarmaGui_ImplVulkan_Data* backendData = KarmaGui::GetCurrentContext() ? (KarmaGui_ImplVulkan_Data*)io.BackendRendererUserData : nullptr;
+		KarmaGui_ImplVulkan_Image_TextureData* mesaDecalElement = backendData->mesaDecalDataList.at(1);
+		aboutImageTextureID = (KGTextureID)mesaDecalElement->TextureDescriptorSet;
+		width = mesaDecalElement->width;
+		height = mesaDecalElement->height;
+	}
+        ...
+}
+```
+Basically any code of the sort ```if (RendererAPI::GetAPI() == RendererAPI::API::Vulkan)``` if present in the should-be agnostic classes like [```KarmaGuiMesa```](https://github.com/ravimohan1991/KarmaEngine/blob/Karma-ui-dev/Karma/src/Karma/KarmaGui/KarmaGuiMesa.h) means something is not being done in right manner. From SOLID principles, clearly ```KarmaGuiMesa``` should only be dealing with designing mesas and not worrying about what kind of ```RendererAPI``` is being used. That is the job for our class ```KarmaGuiRenderer```.
