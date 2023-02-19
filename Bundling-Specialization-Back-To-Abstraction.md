@@ -77,3 +77,14 @@ void KarmaGuiMesa::Draw3DModelExhibitorMesa(std::shared_ptr<Scene> scene)
 }
 ```
 Basically any code of the sort ```if (RendererAPI::GetAPI() == RendererAPI::API::Vulkan)``` if present in the should-be agnostic classes like [```KarmaGuiMesa```](https://github.com/ravimohan1991/KarmaEngine/blob/Karma-ui-dev/Karma/src/Karma/KarmaGui/KarmaGuiMesa.h) means something is not being done in right manner. From SOLID principles, clearly ```KarmaGuiMesa``` should only be dealing with designing mesas and not worrying about what kind of ```RendererAPI``` is being used. That is the job for our class ```KarmaGuiRenderer```.
+
+We look at the code again
+```C++
+void KarmaGuiMesa::DrawContentBrowser(const std::function< void(std::string) >& openSceneCallback)
+{
+        ...
+	KarmaGui_ImplVulkan_Data* backendData = KarmaGui::GetCurrentContext() ? (KarmaGui_ImplVulkan_Data*)io.BackendRendererUserData : nullptr;
+        ...
+}
+```
+where the struct ```KarmaGui_ImplVulkan_Data``` is used. With the introduction of ```OpenGL```, a struct like ```KarmaGui_ImplOpenGL3_Data``` shall be needed in the routine. Seems like [multiple inheritance](https://en.wikipedia.org/wiki/Multiple_inheritance) is the way to go forward.
