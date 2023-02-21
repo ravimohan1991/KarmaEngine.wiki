@@ -108,3 +108,5 @@ represented by the following flow-chart
 ![image](https://user-images.githubusercontent.com/2173654/220222323-82d983ec-520e-4a63-94c8-cdfb4bac2adf.png)
 
 showing the **refocusing** design, in the sense that, whenever agnostic class, for instance ```KarmaGuiMesa``` needs to draw a mesa, the abstraction [```KarmaGuiBackendRendererUserData```](https://github.com/ravimohan1991/KarmaEngine/blob/5b091832d44f6aa2413bda0e5625427b3c3694f3/Karma/src/Karma/KarmaGui/KarmaGuiRenderer.h#L11-L17) can be used.
+
+In the commits [5b09183](https://github.com/ravimohan1991/KarmaEngine/commit/5b091832d44f6aa2413bda0e5625427b3c3694f3) and [6e1a8f](https://github.com/ravimohan1991/KarmaEngine/commit/6e1a8f33355530fb6ec1bf8ef933ee0361e3c5a3) we have combined ```Vulkan``` backend, with the hope of including ```OpenGL``` and/or ```Metal``` etc in the future, of ```KarmaGui``` to ```KarmaGuiRenderer```.
