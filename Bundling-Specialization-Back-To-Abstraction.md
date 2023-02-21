@@ -88,3 +88,23 @@ void KarmaGuiMesa::DrawContentBrowser(const std::function< void(std::string) >& 
 }
 ```
 where the struct ```KarmaGui_ImplVulkan_Data``` is used. With the introduction of ```OpenGL```, a struct like ```KarmaGui_ImplOpenGL3_Data``` shall be needed in the routine. Seems like [multiple inheritance](https://en.wikipedia.org/wiki/Multiple_inheritance) is the way to go forward.
+
+The idea here is to refocus the logic flow using multiple inheritance concept. We are using this inclusive method because
+1. We may have to deal with lesser refactoring.
+2. 
+
+So we define a ```struct``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/5b091832d44f6aa2413bda0e5625427b3c3694f3/Karma/src/Karma/KarmaGui/KarmaGuiRenderer.h#L11-L17)
+```C++
+struct KarmaGuiBackendRendererUserData : public KarmaGui_ImplOpenGL3_Data, public KarmaGui_ImplVulkan_Data
+{
+	KGTextureID GetTextureIDAtIndex(uint32_t index);
+	uint32_t GetTextureWidthAtIndex(uint32_t index);
+
+	uint32_t GetTextureHeightAtIndex(uint32_t index);
+};
+```
+represented by the following flow-chart
+
+![image](https://user-images.githubusercontent.com/2173654/220222323-82d983ec-520e-4a63-94c8-cdfb4bac2adf.png)
+
+showing the **refocusing** design, in the sense that, whenever agnostic class, for instance ```KarmaGuiMesa``` needs to draw a mesa, the abstraction [```KarmaGuiBackendRendererUserData```](https://github.com/ravimohan1991/KarmaEngine/blob/5b091832d44f6aa2413bda0e5625427b3c3694f3/Karma/src/Karma/KarmaGui/KarmaGuiRenderer.h#L11-L17) can be used.
