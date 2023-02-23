@@ -8,7 +8,7 @@ Aim is to catch up to this state using OpenGL renderer. Again, we presume a new 
 3. Karma already has ```Vulkan``` and ```OpenGL``` abstractions.
 4. Karma uses a technique for switching between ```Vulkan``` or ```OpenGL``` type of rendering.
 
-So here we are going to do just that, the _polymorphism type of_ or run-time resolution by using preprocessors. A primer is already present in Karma like [so](https://github.com/ravimohan1991/KarmaEngine/blob/5925a8efe9f5738d80a543fa8268ba1b14fdf905/Karma/src/Karma/Renderer/Shader.cpp#L30-L46)
+So here we are going to do just that, the runtime _polymorphism_ or run-time resolution. A primer is already present in Karma like [so](https://github.com/ravimohan1991/KarmaEngine/blob/5925a8efe9f5738d80a543fa8268ba1b14fdf905/Karma/src/Karma/Renderer/Shader.cpp#L30-L46)
 ```C++
 Shader* Shader::Create(const std::string& vertexSrcFile, const std::string& fragmentSrcFile, std::shared_ptr<UniformBufferObject> ubo,
 		bool bIsFile, const std::string& shaderName)
@@ -91,7 +91,7 @@ where the struct ```KarmaGui_ImplVulkan_Data``` is used. With the introduction o
 
 The idea here is to refocus the logic flow using multiple inheritance concept. We are using this inclusive method because
 1. We may have to deal with lesser refactoring.
-2. 
+2. Based on the class, agnostic or renderer specific, appropriate polymorphism can be done.
 
 So we define a ```struct``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/5b091832d44f6aa2413bda0e5625427b3c3694f3/Karma/src/Karma/KarmaGui/KarmaGuiRenderer.h#L11-L17)
 ```C++
