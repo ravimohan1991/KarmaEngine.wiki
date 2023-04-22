@@ -27,3 +27,6 @@ Next, the concept of memory alignment becomes inevitable in the discussion.
 ## References
 * [Game Engine Architecture (Second Edition)](https://www.gameenginebook.com/), section 5.2, page 205
 * [GDC Talk by Aaron MacDougall](https://gdcvault.com/play/1023309/Building-a-Low-Fragmentation-Memory)
+* [Game Memory written by Zachary](https://github.com/zacharypetersen1/cppGameMemorySystem)
+* [GDC Talk by Christian Gyrling](https://www.gdcvault.com/play/1022186/Parallelizing-the-Naughty-Dog-Engine)
+* [Are we out of memory?](https://web.archive.org/web/20190719084243/http://www.swedishcoding.com/2008/08/31/are-we-out-of-memory/) article by Christian Gyrling
