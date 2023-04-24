@@ -5,6 +5,9 @@ Let me provide a technical incentive for why a memory management scheme is requi
 
 Closely related perk of this scheme is that we can track all the Actors so spawned in the level and can do iterations and whatnot collective operations on them.
 
+### Pool Allocations
+A very useful utility to facilitate memory management is ```PoolAllocators```. In this scheme lot of small blocks of memory, of same size ?, are assigned during the engine startup. This may be useful for the allocation/deallocation of matrices, or iterators, or links of linked lists, or ```Objects```. Following UE's architecture, we will be allocating ```UObjects``` from object pool ```FUObjectAllocator```.
+
 However by the repeated allocation and deallocation of resources of _different sizes_ leads to, what I'd like to call, ```erosion``` of the block. 
 
 <img width="1131" alt="Screenshot 2023-04-21 at 09 01 41" src="https://user-images.githubusercontent.com/2173654/233534626-1207187e-17b1-4b71-a324-30d9d7996b56.png">
