@@ -14,8 +14,26 @@ However by the repeated allocation and deallocation of resources of _different s
 
 (Image taken from Jason Gregory's Game Engine Architecture book)
 
+### Memory Alignment
+Next, the concept of memory alignment becomes inevitable in the discussion. Many modern processors can only read and right properly aligned blocks of data. Even if not so, a good practice is to keep the natural alignment in mind while working with data structures. The alignment of a data object refers to the connection between the address of the data object and size of the object. The data is aligned if the address is some multiple of size. Hence
+*  an object with one byte alignment resides at any memory address
+*  an object with two bytes alignment resides at even memory address (with least significant nibble is 0x0, 0x2, 0x4, 0x6, and so on)
+*  an object with four bytes alignment resides at address which is multiple of four (with least significant nibble is 0x0, 0x4, 0x8, and 0xC)
+*  an object with sixteen bytes alignment resides at address which is multiple of sixteen (with least significant nibble being 0x0) 
 
-Next, the concept of memory alignment becomes inevitable in the discussion. 
+All the efficient memory allocators should be able to return aligned memory blocks. This is what I will show for [```UObjectAllocator```](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/UObjectAllocator.h), which is a variable pool allocator (variable because memory blocks could be of variable size). The pool is initialised with the [code](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/UObjectAllocator.cpp#L24)
+```C++
+void FUObjectAllocator::Initialize(uint8_t* pMemoryStart, size_t elemetSizeBytes, size_t numberOfElemets)
+{
+	m_PermanentObjectPoolSize = (int32_t) (elemetSizeBytes * numberOfElemets);
+	m_PermanentObjectPool = pMemoryStart;
+	m_PermanentObjectPoolTail = m_PermanentObjectPool;
+	m_PermanentObjectPoolExceededTail = m_PermanentObjectPoolTail;
+
+	KR_CORE_INFO("Prepared a memory pool of {0} bytes for {1} UObjects' allocation", m_PermanentObjectPoolSize, numberOfElemets);
+}
+```
+where ```pMemoryStart``` is the pointing to the beginning of contiguous memory block, allocated by ```malloc``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/TrueCore/KarmaSmriti.cpp#L25-L28), reserved just for this pool allocator.
 
  
 
