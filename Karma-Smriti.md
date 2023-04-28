@@ -99,7 +99,9 @@ we do the following
 * store the aligned address value (boundary) in ```AlignedPtr```
 * shift the ```m_PermanentObjectPoolTail``` by ```Size``` marking the fillup of the pool
 
+Schematically the figure below demonstrates the allocation
 
+![image](https://user-images.githubusercontent.com/2173654/235067197-dae523b7-043c-4f8f-9c16-d9760e97e266.png)
 
 
 
