@@ -15,7 +15,7 @@ However by the repeated allocation and deallocation of resources of _different s
 (Image taken from Jason Gregory's Game Engine Architecture book)
 
 ### Memory Alignment
-Next, the concept of memory alignment becomes inevitable in the discussion. Many modern processors can only read and right properly aligned blocks of data. Even if not so, a good practice is to keep the natural alignment in mind while working with data structures. The alignment of a data object refers to the connection between the address of the data object and size of the object. The data is aligned if the address is some multiple of size. Hence
+Next, the concept of memory alignment becomes inevitable in the discussion. Many modern processors can only read and right properly aligned blocks of data (anchored on specific addresses _boundary_). Even if not so, a good practice is to keep the natural alignment in mind while working with data structures. The alignment of a data object refers to the connection between the address of the data object and size of the object. The data is aligned if the address is some multiple of size. Hence
 *  an object with one byte alignment resides at any memory address
 *  an object with two bytes alignment resides at even memory address (with least significant nibble is 0x0, 0x2, 0x4, 0x6, and so on)
 *  an object with four bytes alignment resides at address which is multiple of four (with least significant nibble is 0x0, 0x4, 0x8, and 0xC)
@@ -35,8 +35,69 @@ void FUObjectAllocator::Initialize(uint8_t* pMemoryStart, size_t elemetSizeBytes
 ```
 where ```pMemoryStart``` is the pointing to the beginning of contiguous memory block, allocated by ```malloc``` like [so](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/TrueCore/KarmaSmriti.cpp#L25-L28), reserved just for this pool allocator.
 
- 
+Next, ```m_PermanentObjectPoolTail``` is the pointer keeping track of the free part of the reserved memory pool. Allocation or deallocation of [```UObjects```]() is basically the manipulation of ```m_PermanentObjectPoolTail``` which is what we are going to discuss next.
 
+Consider the [code](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/UObjectAllocator.cpp#L57-L93)
+```C++
+UObjectBase* FUObjectAllocator::AllocateUObject(int32_t Size, int32_t Alignment, bool bAllowPermanent)
+{
+	// Force alignment to minimal of 16 bytes
+	Alignment = FMath::Max(16, Alignment);
+	UObjectBase* Result = nullptr;
+
+	bAllowPermanent &= m_PermanentObjectPool != nullptr;
+
+        ...
+	const bool bPlaceInPerm = bAllowPermanent && (Align(m_PermanentObjectPoolTail, Alignment) + Size) <= (m_PermanentObjectPool + m_PermanentObjectPoolSize);// is memory available?
+
+	// Use object memory pool for objects disregarded by GC (initially loaded ones). This allows identifying their
+	// GC status by simply looking at their address.
+	if (bPlaceInPerm)
+	{
+		// Align current tail pointer and use it for object. 
+		uint8_t* AlignedPtr = Align(m_PermanentObjectPoolTail, Alignment);
+		// Update tail pointer.
+		m_PermanentObjectPoolTail = AlignedPtr + Size;
+		Result = (UObjectBase*)AlignedPtr;
+		if (m_PermanentObjectPoolExceededTail < m_PermanentObjectPoolTail)
+		{
+			m_PermanentObjectPoolExceededTail = m_PermanentObjectPoolTail;
+		}
+	}
+
+	...
+	return Result;
+}
+```
+Following UE's methodology, we are using minimum alignment of 16 bytes. Then we check if enough space is present in the memory block pool via line
+
+```
+const bool bPlaceInPerm = bAllowPermanent && (Align(m_PermanentObjectPoolTail, Alignment) + Size) <= (m_PermanentObjectPool + m_PermanentObjectPoolSize);
+```
+
+Here, ```Align()``` is the function that returns the a value to the nearest higher multiple of 'Alignment', which must be a power of two, defined like [so](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/UObjectAllocator.h#L68)
+```C++
+template <typename T>
+FORCEINLINE constexpr T Align(T Val, uint64_t Alignment)
+{
+	KR_CORE_ASSERT(TIsIntegral<T>::Value || TIsPointer<T>::Value, "Align expects an integer or pointer type");
+
+	return (T)(((uint64_t)Val + Alignment - 1) & ~(Alignment - 1));
+}
+```
+Let me try to explain what we are doing here practically. First we note that whatever ```Alignment``` (powers of two), say 8, we want, ```Alignment - 1``` (7) represents all the bits (less significant) set till N (where 2^N = ```Alignment```, also N starts from 0), which in our example would be ```0000111```. Furthermore ```Alignment - 1```'s bitwise negation (~), ```1111000```, would set all the bits (more significant) till N only and lest significant bits will be unset. Now ```Val``` + ```Alignment - 1``` shoots up the ```Val``` till some multiple of ```Alignment``` plus some extra. Note that this extra is pushed in the least significant portion that we can weed off by ANDing with ~```Alignment - 1```.
+
+Once this is understood, we see that in the code, we check if the ```m_PermanentObjectPoolTail```'s aligned increment (which is some boundary address within the pool) plus the size of the ```UObject``` is within the preallocated pool. If yes
+```C++
+uint8_t* AlignedPtr = Align(m_PermanentObjectPoolTail, Alignment);
+
+// Update tail pointer.
+m_PermanentObjectPoolTail = AlignedPtr + Size;
+Result = (UObjectBase*)AlignedPtr;
+```
+we do the following
+* store the aligned address value (boundary) in ```AlignedPtr```
+* shift the ```m_PermanentObjectPoolTail``` by ```Size``` marking the fillup of the pool
 
 
 
