@@ -103,7 +103,9 @@ Schematically the figure below demonstrates the allocation
 
 ![image](https://user-images.githubusercontent.com/2173654/235067197-dae523b7-043c-4f8f-9c16-d9760e97e266.png)
 
+Finally typecast is done to [```UObjectBase```](https://github.com/ravimohan1991/KarmaEngine/blob/78872aa79f87ab831c8d8c3950e1046d86b2400e/Karma/src/Karma/Core/UObjectBase.h) and the corresponding value is returned. This is what KarmaSmriti and rest of the memory system deals with, i.e from initialization of pool allocator to actual ```UObjectBase``` pool allocations.
 
+We still need to take care of the proper initialization of the ```UObjectBase```, for instance calling relevant constructors and all that.
 
 
 
