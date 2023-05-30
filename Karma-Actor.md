@@ -2,7 +2,18 @@ In the context of game development, there exists a concept of highly versatile o
 
 Unreal Engine has had the privilege(?) of powering some of the finest FPS games of the time along with countably many different genres of games (including Hogwarts Legacy, which I have personally worked for). Thus the final ```Actor``` management standard(?), that emerged after after surviving for about twenty five years in the industry, with improvements from the feedback and game evolution, in sync with state of the art, I presume, is what we will understand by replicating the same in ```Karma```.
 
-### Spawning Actor
+### Spawning Actor ([official documentation](https://docs.unrealengine.com/5.2/en-US/unreal-engine-actor-lifecycle/))
 We begin with the concept of [```SpawnActor```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/GameFramework/World.h#L122). In our discussions, the ```Actors``` are spawned in [```World```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/GameFramework/World.h#L106), which holds a reference to [```Level```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/GameFramework/World.h#L141) containing the [list](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/GameFramework/Level.h#L33) of ```Actors``` and variety of ```World``` relevant information. With the assumption that ```World``` object  has been instantiated, we go ahead and look at the definition of [```AWorld::SpawnActor```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/GameFramework/World.cpp#L32). The entire process of spawning the ```Actor``` can be understood in steps.
-1. First we check if the specified [```Class```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/Core/Class.h#L96) object is not null (see the [wiki page](https://github.com/ravimohan1991/KarmaEngine/wiki/Karma-Class)). The ```Class``` object basically tells ```UObjectAllocator``` how much memory is to be allocated in the pool and aligned to what boundary.
+1. Fist the following series of checks are performed:
+    1. First we check if the specified [```Class```](https://github.com/ravimohan1991/KarmaEngine/blob/e28b94c4ada53a9f76f8b1bb7968640cc03e4161/Karma/src/Karma/Core/Class.h#L96) object is not null (see the [wiki page](https://github.com/ravimohan1991/KarmaEngine/wiki/Karma-Class)). The ```UClass``` object basically tells ```UObjectAllocator``` how much memory is to be allocated in the pool and aligned to what boundary. Also ```UClass``` is the specification of the type of ```UObject``` being spawned.
+    2. Then we verify that the object that we are going to spawn is some child class of type ```AActor```. Function ```IsChildOf``` basically traverses through all the class, up in the hierarchy, and compares against the argument class to see if same class appears, up in the hierarchy.
+    ```
+    if (!Class->IsChildOf(AActor::StaticClass()))
+    {
+    	KR_CORE_ERROR("SpawnActor failed because {0} is not an actor class", Class->GetName());
+	    return nullptr;
+    }
+    ```
+    3. Next, there is some checking of template classes which are used for CDOs (Class Default Objects) that we won't be discussing at this stage because we are not using them.
+    4. Finally we check if the ```ULevel``` is not collapsing or being torn down. If so, then no use of spawning the ```AActor``` and return nullptr.
 
