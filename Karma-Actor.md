@@ -11,7 +11,7 @@ We begin with the concept of [```SpawnActor```](https://github.com/ravimohan1991
     if (!Class->IsChildOf(AActor::StaticClass()))
     {
     	KR_CORE_ERROR("SpawnActor failed because {0} is not an actor class", Class->GetName());
-	    return nullptr;
+    	return nullptr;
     }
     ```
     3. Next, there is some checking of template classes which are used for CDOs (Class Default Objects) that we won't be discussing at this stage because we are not using them.
