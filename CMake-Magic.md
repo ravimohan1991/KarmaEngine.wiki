@@ -1,6 +1,4 @@
-The phrase "Build systems are to be treated with Religious Sentiment" is as true as a "Supply/Demand" model to a bourgeois economist, generating confronting comparisons to a capitalist, and sense of irrelevant (read misplaced) moral policing to a forum moderator. 
-
-Personally I love CMake because of its "platform independence" morals (intersected only by Microsoft's stubborn adolescence (?)), apt specialized control for desired outcomes, and FOSS.  This page is dedicated to eliciting some of the adorable features of CMake which are indispensable for Karma.
+CMake has platform independent morals (intersected only by Microsoft's stubborn adolescence (?)), apt specialized control for desired outcomes, and FOSS philosophy.  This page is dedicated to eliciting some of the adorable features of CMake which are indispensable for Karma.
 
 _Wish #1_: All the code/header files be organized in the same hierarchical fashion in the generated IDE project files, as they are actually organized in the repository project.
 
