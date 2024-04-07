@@ -68,7 +68,7 @@ Clearly, Vulkan is part of Rendering Engine, which, is an abstraction that can b
 
 ![image](https://user-images.githubusercontent.com/2173654/177258842-364cba19-c239-4d02-a081-4591953254f0.png)
 
-The layer takes care of what platform we are running on and which rendering API we are rocking with. Then the concept of cross matching (within the scope of API-Platform support alliances) is obvious. Let me outline of the Rendering Engine (RE) functioning. In a typical Rendering loop, the following lines of code are a must
+The layer takes care of what platform we are running on (indirectly via APIs) and which rendering API we are rocking with. Then the concept of cross matching (within the scope of API-Platform support alliances) is obvious. Please note that the platform links are indirect at the moment, the Vulkan and OpenGL drivers deal with the Operating Systems. Let me outline of the Rendering Engine (RE) functioning. In a typical Rendering loop, the following lines of code are a must
 
 ```C++
 virtual void OnUpdate(float deltaTime) override
