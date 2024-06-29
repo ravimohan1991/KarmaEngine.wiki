@@ -14,7 +14,7 @@ where ```BIT(x)``` is defined [here](https://github.com/ravimohan1991/KarmaEngin
 ```C++
 #define BIT(x) (1 << x)
 ```
-Now basically ```x << y``` translates to multiplying ```x``` with ```2^y```. Therefore in hexadecimal the above definition of enum is
+Now basically ```x << y``` translates to multiplying ```x``` with ```2^y```. Therefore in binary the above definition of enum is
 ```C++
 enum EventCategory
 {
